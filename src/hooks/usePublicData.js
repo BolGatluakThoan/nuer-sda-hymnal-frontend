@@ -1,0 +1,113 @@
+import { useCallback, useEffect, useState } from "react";
+import { api } from "../lib/api";
+import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
+import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
+import { syncHymns } from "../lib/hymnSync";
+import { usePublicText } from "../lib/publicText";
+
+const REQUEST_TIMEOUT_MS = 15_000;
+let sharedHymns = null;
+
+async function readCachedData(path) {
+  if (path === "/hymns") {
+    await initializeBundledHymnDatabase();
+    const hymns = await getCachedHymns();
+    if (hymns.length) return hymns;
+  }
+  return cacheRead(path);
+}
+
+async function fetchPublicData(path) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await api(path, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function isNetworkError(error) {
+  return error instanceof TypeError
+    || ["AbortError", "TimeoutError"].includes(error?.name)
+    || /failed to fetch|networkerror|load failed|timed out/i.test(error?.message || "");
+}
+
+export function usePublicData(path, key, initialValue) {
+  const t = usePublicText();
+  const hasSharedHymns = path === "/hymns" && sharedHymns !== null;
+  const [data, setData] = useState(() => hasSharedHymns ? sharedHymns : initialValue);
+  const [loading, setLoading] = useState(() => !hasSharedHymns);
+  const [error, setError] = useState("");
+
+  const updateData = useCallback((value) => {
+    if (path === "/hymns" && Array.isArray(value)) sharedHymns = value;
+    setData(value);
+  }, [path]);
+
+  const load = useCallback(async (syncHymnsManually = false) => {
+    if (path !== "/hymns" || sharedHymns === null) setLoading(true);
+    setError("");
+    let cached = null;
+    try {
+      cached = await readCachedData(path);
+      if (cached !== null) {
+        updateData(cached);
+        setLoading(false);
+      }
+
+      if (path === "/hymns") {
+        let hymns = Array.isArray(cached) ? cached : sharedHymns || [];
+        if (syncHymnsManually) {
+          await syncHymns({ force: true });
+          hymns = await getCachedHymns();
+        }
+        updateData(hymns);
+        setError(hymns.length ? (!navigator.onLine ? t("status.offline") : "") : t("status.manualSync"));
+        return;
+      }
+
+      if (!navigator.onLine) {
+        setError(cached !== null ? t("status.offline") : t("status.loadError"));
+        return;
+      }
+
+      const result = await fetchPublicData(path);
+      const value = result[key] ?? initialValue;
+      updateData(value);
+      await cacheWrite(path, value);
+    } catch (requestError) {
+      if (isNetworkError(requestError) || !navigator.onLine) {
+        if (cached !== null) {
+          updateData(cached);
+          setError(t("status.offline"));
+        } else {
+          setError(t("status.loadError"));
+        }
+      } else {
+        setError(requestError.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [path, key, t, updateData]);
+
+  const reload = useCallback(() => load(path === "/hymns"), [load, path]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (path !== "/hymns") return undefined;
+    const refresh = () => {
+      getCachedHymns()
+        .then((hymns) => {
+          sharedHymns = hymns;
+          setData(hymns);
+          setError(hymns.length ? "" : t("status.manualSync"));
+        })
+        .catch((requestError) => setError(requestError.message));
+    };
+    window.addEventListener("hymnsync", refresh);
+    return () => window.removeEventListener("hymnsync", refresh);
+  }, [path, t]);
+  return { data, setData, loading, error, reload };
+}

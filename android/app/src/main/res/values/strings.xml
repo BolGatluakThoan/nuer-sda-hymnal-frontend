@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nuer SDA Hymnal</string>
+    <string name="title_activity_main">Nuer SDA Hymnal</string>
+    <string name="package_name">com.nuersdahymnal.app</string>
+    <string name="custom_url_scheme">com.nuersdahymnal.app</string>
+</resources>

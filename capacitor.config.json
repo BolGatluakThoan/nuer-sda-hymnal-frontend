@@ -1,0 +1,8 @@
+{
+  "appId": "com.nuersdahymnal.app",
+  "appName": "Nuer SDA Hymnal",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

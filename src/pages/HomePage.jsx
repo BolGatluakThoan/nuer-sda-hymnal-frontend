@@ -1,0 +1,147 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Bell, Hash, RefreshCw, Search as SearchIcon, X } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { BannerCarousel } from "../components/BannerCarousel";
+import { HymnCard } from "../components/HymnCard";
+import { SearchField } from "../components/SearchField";
+import { Status } from "../components/Status";
+import { usePublicData } from "../hooks/usePublicData";
+import { usePreferences } from "../hooks/usePreferences";
+import { getPreferences, MAX_RECENTLY_OPENED_HYMNS } from "../lib/preferences";
+import { usePublicText } from "../lib/publicText";
+
+let lastKnownHeroBackground = "";
+let lastLoadedHeroBackground = "";
+const HERO_BACKGROUND_INTERVAL_MS = 6000;
+
+export function HomePage() {
+  const t = usePublicText();
+  const hymns = usePublicData("/hymns", "hymns", []);
+  const config = usePublicData("/config", "config", null);
+  const banners = usePublicData("/banners", "banners", []);
+  const announcements = usePublicData("/announcements", "announcements", []);
+  const preferences = usePreferences();
+  const [query, setQuery] = useState("");
+  const [number, setNumber] = useState("");
+  const [backgroundSlideIndex, setBackgroundSlideIndex] = useState(0);
+  const navigate = useNavigate();
+  const numberInputRef = useRef(null);
+  const [cachedHeroBackground, setCachedHeroBackground] = useState(lastKnownHeroBackground);
+  const [loadedBackground, setLoadedBackground] = useState(lastLoadedHeroBackground);
+  const [params] = useSearchParams();
+  const category = params.get("category") || "";
+  const homepage = config.data?.homepage || {};
+  const backgroundMode = homepage.bannerBackgroundMode === "slideshow" ? "slideshow" : "static";
+  const backgroundBanners = useMemo(() => banners.data.filter((banner) => banner.imageUrl), [banners.data]);
+  const currentBackgroundIndex = backgroundBanners.length ? backgroundSlideIndex % backgroundBanners.length : 0;
+  const backgroundBanner = backgroundMode === "slideshow"
+    ? backgroundBanners[currentBackgroundIndex]
+    : backgroundBanners[0];
+  const bannerBackgroundImage = backgroundBanner?.imageUrl || "";
+  const latestHeroBackground = bannerBackgroundImage;
+  const backgroundDataLoading = config.loading || banners.loading;
+  const heroBackgroundImage = latestHeroBackground || (backgroundDataLoading ? cachedHeroBackground : "");
+  useEffect(() => {
+    if (backgroundMode !== "slideshow" || backgroundBanners.length < 2) {
+      setBackgroundSlideIndex(0);
+      return undefined;
+    }
+    const intervalId = window.setInterval(() => {
+      setBackgroundSlideIndex((index) => (index + 1) % backgroundBanners.length);
+    }, HERO_BACKGROUND_INTERVAL_MS);
+    return () => window.clearInterval(intervalId);
+  }, [backgroundMode, backgroundBanners.length]);
+  useEffect(() => {
+    if (backgroundDataLoading) return;
+    lastKnownHeroBackground = latestHeroBackground;
+    setCachedHeroBackground(latestHeroBackground);
+    if (lastLoadedHeroBackground && lastLoadedHeroBackground !== latestHeroBackground) {
+      lastLoadedHeroBackground = "";
+      setLoadedBackground("");
+    }
+  }, [backgroundDataLoading, latestHeroBackground]);
+  const backgroundPending = !heroBackgroundImage && backgroundDataLoading;
+  const visibleBanners = backgroundMode === "slideshow"
+    ? banners.data.filter((banner) => banner.title?.trim() || banner.description?.trim())
+    : heroBackgroundImage
+      ? banners.data.filter((banner) => banner.imageUrl !== heroBackgroundImage)
+      : banners.data;
+
+  const matching = useMemo(() => {
+    const q = query.trim().normalize("NFC").toLocaleLowerCase();
+    return hymns.data.filter((hymn) => {
+      if (category && hymn.category !== category) return false;
+      if (!q) return true;
+      const text = [hymn.songNumber, hymn.title, hymn.subtitle, hymn.composer, hymn.category, ...(hymn.tags || []), ...(hymn.sections || []).map((s) => s.content?.plainText)].join(" ").normalize("NFC").toLocaleLowerCase();
+      return text.includes(q);
+    });
+  }, [hymns.data, query, category]);
+  const hymnMap = useMemo(() => new Map(hymns.data.map((hymn) => [hymn.songNumber, hymn])), [hymns.data]);
+  const featured = (homepage.featuredHymns || []).map((id) => hymnMap.get(id)).filter(Boolean);
+  const favoriteIds = new Set(preferences.favoriteIds);
+  const favorites = hymns.data.filter((hymn) =>
+    favoriteIds.has(String(hymn._id)) || preferences.favorites.includes(hymn.songNumber));
+  const configuredRecentLimit = Number(homepage.recentHymnLimit);
+  const recentHymnLimit = Number.isInteger(configuredRecentLimit)
+    ? Math.min(MAX_RECENTLY_OPENED_HYMNS, Math.max(1, configuredRecentLimit))
+    : 10;
+  const recent = preferences.recentlyOpened.slice(0, recentHymnLimit).map((entry) => hymnMap.get(entry.songNumber)).filter(Boolean);
+  const categories = [...new Set(hymns.data.map((hymn) => hymn.category).filter(Boolean))].sort();
+  const [status, setStatus] = useState("");
+
+  const goToNumber = () => {
+    if (!Number.isInteger(Number(number)) || Number(number) < 1) return setStatus(t("home.invalidNumber"));
+    if (!hymnMap.has(Number(number))) return setStatus(t("home.numberNotFound"));
+    navigate(`/hymn/${Number(number)}`);
+  };
+  const clearNumber = () => {
+    setNumber("");
+    setStatus("");
+    numberInputRef.current?.focus();
+  };
+  const renderSection = (title, items, enabled = true) => enabled && items.length > 0 && (
+    <section className="content-section">
+      <div className="section-heading"><h2>{title}</h2><span>{items.length}</span></div>
+      <div className="hymn-list">{items.slice(0, 8).map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} onPreferenceChange={() => setStatus(String(Date.now()))} />)}</div>
+    </section>
+  );
+
+  return (
+    <div className="home-page">
+      <section
+        className={`hero${heroBackgroundImage ? " hero-fullscreen" : backgroundPending ? " hero-background-pending" : ""}`}
+      >
+        {heroBackgroundImage && <>
+          <img className="hero-background-fill" src={heroBackgroundImage} alt="" aria-hidden="true" />
+          <img className={`hero-background-image${loadedBackground === heroBackgroundImage ? " is-loaded" : ""}`} src={heroBackgroundImage} alt="" aria-hidden="true" onLoad={() => { lastLoadedHeroBackground = heroBackgroundImage; setLoadedBackground(heroBackgroundImage); }} />
+          <div className="hero-background-overlay" aria-hidden="true" />
+        </>}
+        {homepage.showAnnouncements !== false && announcements.data.length > 0 && <section className="announcement-strip hero-announcement" aria-label={t("home.announcementsAria")}><Bell size={18} /><div><strong>{announcements.data[0].title}</strong><span>{announcements.data[0].body}</span></div></section>}
+        <div className="hero-copy"><span className="eyebrow">{t("home.heroEyebrow")}</span><h1>{t("home.heroTitle")}<br /><em>{t("home.heroEmphasis")}</em></h1><p>{t("home.heroDescription")}</p></div>
+        <div className="hero-search">
+          <SearchField value={query} onChange={setQuery}>
+            {query.trim() && <div className="search-suggestions" aria-live="polite" aria-label={t("home.suggestionsAria")}>
+              {hymns.loading
+                ? <p className="search-suggestions-message">{t("home.loadingHymns")}</p>
+                : matching.length
+                  ? <>{matching.slice(0, 6).map((hymn) => <Link className="search-suggestion" to={`/hymn/${hymn.songNumber}`} key={hymn.songNumber} onClick={() => setQuery("")}><span className="search-suggestion-number">{hymn.songNumber}</span><span className="search-suggestion-copy"><strong>{hymn.title}</strong><small>{hymn.subtitle || hymn.composer || hymn.category}</small></span></Link>)}{matching.length > 6 && <p className="search-suggestions-message">{t("home.suggestionCount", { count: matching.length })}</p>}</>
+                  : <p className="search-suggestions-message">{t("home.noMatches")}</p>}
+            </div>}
+          </SearchField>
+          <div className="quick-number"><Hash size={18} /><input id="hymn-number" name="songNumber" ref={numberInputRef} value={number} onChange={(e) => setNumber(e.target.value)} onKeyDown={(e) => e.key === "Enter" && goToNumber()} inputMode="numeric" placeholder={t("home.numberPlaceholder")} aria-label={t("home.numberAria")} />{number && <button type="button" className="number-clear" onClick={clearNumber} aria-label={t("home.clearNumber")} title={t("home.clearNumber")}><X size={16} /></button>}<button type="button" onClick={goToNumber} aria-label={t("home.goToHymn")}><ArrowRight size={18} /></button></div>
+          {status && <small className="inline-error">{status}</small>}
+        </div>
+      </section>
+      <Status loading={hymns.loading} error={hymns.error} onRetry={hymns.reload} />
+      {visibleBanners.length > 0 && <BannerCarousel banners={visibleBanners} showBackgroundImage={backgroundMode !== "slideshow"} showControls={backgroundMode !== "slideshow"} />}
+      {category && <div className="filter-banner">{t("home.showingCategory")} <strong>{category}</strong><Link to="/">{t("home.clearFilter")}</Link></div>}
+      {query.trim() ? <section className="content-section"><div className="section-heading"><h2>{t("home.searchResults")}</h2><span>{t("home.hymnCount", { count: matching.length })}</span></div>{matching.length ? <div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div> : <p className="empty-note">{t("home.noHymns")}</p>}</section> : <>
+        {renderSection(t("home.featured"), featured, homepage.showFeatured !== false)}
+        {renderSection(t("home.recent"), recent, homepage.showRecentHymns !== false)}
+        {renderSection(t("home.favorites"), favorites, homepage.showFavorites !== false)}
+        {homepage.showCategories !== false && categories.length > 0 && <section className="content-section"><div className="section-heading"><h2>{t("home.categories")}</h2></div><div className="category-chips">{categories.map((item) => <Link to={`/?category=${encodeURIComponent(item)}`} key={item}>{item}<ArrowRight size={14} /></Link>)}</div></section>}
+        <section className="content-section"><div className="section-heading"><h2>{category || t("home.allHymns")}</h2><span>{t("home.hymnCount", { count: matching.length })}</span><button className="icon-button" onClick={hymns.reload} title={t("home.sync")}><RefreshCw size={17} /></button></div><div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div></section>
+      </>}
+    </div>
+  );
+}

@@ -1,0 +1,30 @@
+{
+  "name": "nuer-sda-hymnal-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node --test",
+    "preview": "vite preview --host 0.0.0.0",
+    "android:apk": "npm run build && cap sync android && npm run export:android-hymns --prefix ../server && cd android && gradlew.bat assembleDebug",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "dexie": "^4.4.7",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7",
+    "vite": "^6.0.7"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "fake-indexeddb": "^6.2.8",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
