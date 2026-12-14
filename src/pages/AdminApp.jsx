@@ -311,10 +311,14 @@ function HymnManager() {
     {message && <div className="admin-success" role="status">{message}</div>}
     {editing && <HymnEditor hymn={editing} onCancel={() => setEditing(null)} onSaved={async (result) => {
       setEditing(null);
-      await load();
-      setMessage(result.created
-        ? `Added hymn #${result.hymn.songNumber}. Total catalog: ${result.totalHymns} hymns (${result.activeHymns} active, ${result.totalHymns - result.activeHymns} archived).`
-        : `Updated hymn #${result.hymn.songNumber}. Total catalog: ${result.totalHymns} hymns (${result.activeHymns} active, ${result.totalHymns - result.activeHymns} archived).`);
+      const savedHymns = await load();
+      const action = (result.created ?? !editing._id) ? "Added" : "Updated";
+      if (!savedHymns) {
+        setMessage(`${action} hymn #${result.hymn.songNumber}.`);
+        return;
+      }
+      const activeHymns = savedHymns.filter((item) => !item.isArchived).length;
+      setMessage(`${action} hymn #${result.hymn.songNumber}. Total catalog: ${savedHymns.length} hymns (${activeHymns} active, ${savedHymns.length - activeHymns} archived).`);
     }} />}
     <div className="admin-toolbar"><NuerTextControl id="admin-hymn-filter" name="q" value={query} onChange={setQuery} placeholder="Search number, title, composer, category…" /><span>{visible.length} records</span></div>
     <div className="admin-panel admin-table-wrap"><table className="admin-table"><thead><tr><th>#</th><th>Hymn</th><th>Category</th><th>Sections</th><th>Audio</th><th></th></tr></thead><tbody>{visible.map((hymn) => <tr key={hymn.songNumber}><td>{hymn.songNumber}</td><td><strong>{hymn.title}</strong><small>{hymn.composer ? `${hymn.composer} · ` : ""}{hymn.isArchived ? "Archived" : "Active"}</small></td><td>{hymn.category || "—"}</td><td>{hymn.sections?.length || 0}</td><td>{hymn.audio?.url ? "Available" : "—"}</td><td className="table-actions"><button onClick={() => startEdit(hymn)}>Edit</button>{!hymn.isArchived && <button className="danger-text" onClick={() => archive(hymn)}>Archive</button>}<button className="danger-text" onClick={() => deletePermanently(hymn)}>Delete</button></td></tr>)}</tbody></table>{!visible.length && <p className="admin-empty">No hymns match this search.</p>}</div>
