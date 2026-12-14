@@ -8,6 +8,7 @@ import { PublicTextProvider, usePublicText } from "../lib/publicText";
 import { OfflineControls } from "./OfflineControls";
 import { getHymnSyncStatus, syncHymns } from "../lib/hymnSync";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
+import { requestPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
 
@@ -64,11 +65,14 @@ function PublicLayoutContent({ pathname, config }) {
 
   useEffect(() => {
     const requestSync = () => {
-      if (navigator.onLine && getHymnSyncStatus().error !== "network") {
-        syncHymns().catch(() => {});
-      }
+      if (!navigator.onLine) return;
+      requestPublicDataRefresh();
+      if (getHymnSyncStatus().error !== "network") syncHymns().catch(() => {});
     };
-    const requestSyncOnReconnect = () => syncHymns({ force: true }).catch(() => {});
+    const requestSyncOnReconnect = () => {
+      requestPublicDataRefresh();
+      syncHymns({ force: true }).catch(() => {});
+    };
     const requestSyncWhenVisible = () => {
       if (document.visibilityState === "visible") requestSync();
     };

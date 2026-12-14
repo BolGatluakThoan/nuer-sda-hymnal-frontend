@@ -1,11 +1,44 @@
 const API_BASE = import.meta.env?.VITE_API_URL || "/api";
+const ADMIN_SESSION_TOKEN_KEY = "nuer-sda-hymnal.admin-session-token";
+let adminSessionToken = "";
+
+function getAdminSessionToken() {
+  if (adminSessionToken) return adminSessionToken;
+  try {
+    adminSessionToken = localStorage.getItem(ADMIN_SESSION_TOKEN_KEY) || "";
+  } catch {
+    // Keep using the in-memory session when storage is unavailable.
+  }
+  return adminSessionToken;
+}
+
+export function rememberAdminSessionToken(token) {
+  adminSessionToken = token || "";
+  try {
+    if (adminSessionToken) localStorage.setItem(ADMIN_SESSION_TOKEN_KEY, adminSessionToken);
+  } catch {
+    // The in-memory session remains available for this app session.
+  }
+}
+
+export function forgetAdminSessionToken() {
+  adminSessionToken = "";
+  try {
+    localStorage.removeItem(ADMIN_SESSION_TOKEN_KEY);
+  } catch {
+    // Nothing else is needed when storage is unavailable.
+  }
+}
 
 export async function api(path, options = {}) {
+  const token = getAdminSessionToken();
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     ...options,
+    cache: "no-store",
     headers: {
       ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(token && path.startsWith("/admin") ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   });

@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
 import { syncHymns } from "../lib/hymnSync";
 import { usePublicText } from "../lib/publicText";
+import { onPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 let sharedHymns = null;
+const publicRequests = new Map();
 
 async function readCachedData(path) {
   if (path === "/hymns") {
@@ -18,12 +20,21 @@ async function readCachedData(path) {
 }
 
 async function fetchPublicData(path) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  if (publicRequests.has(path)) return publicRequests.get(path);
+  const request = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      return await api(path, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeout);
+    }
+  })();
+  publicRequests.set(path, request);
   try {
-    return await api(path, { signal: controller.signal });
+    return await request;
   } finally {
-    clearTimeout(timeout);
+    publicRequests.delete(path);
   }
 }
 
@@ -39,6 +50,7 @@ export function usePublicData(path, key, initialValue) {
   const [data, setData] = useState(() => hasSharedHymns ? sharedHymns : initialValue);
   const [loading, setLoading] = useState(() => !hasSharedHymns);
   const [error, setError] = useState("");
+  const hasLoaded = useRef(hasSharedHymns);
 
   const updateData = useCallback((value) => {
     if (path === "/hymns" && Array.isArray(value)) sharedHymns = value;
@@ -46,7 +58,7 @@ export function usePublicData(path, key, initialValue) {
   }, [path]);
 
   const load = useCallback(async (syncHymnsManually = false) => {
-    if (path !== "/hymns" || sharedHymns === null) setLoading(true);
+    if (path !== "/hymns" && !hasLoaded.current) setLoading(true);
     setError("");
     let cached = null;
     try {
@@ -89,12 +101,20 @@ export function usePublicData(path, key, initialValue) {
       }
     } finally {
       setLoading(false);
+      hasLoaded.current = true;
     }
   }, [path, key, t, updateData]);
 
   const reload = useCallback(() => load(path === "/hymns"), [load, path]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (path === "/hymns") return undefined;
+    const refresh = () => {
+      if (navigator.onLine) void load();
+    };
+    return onPublicDataRefresh(refresh);
+  }, [load, path]);
   useEffect(() => {
     if (path !== "/hymns") return undefined;
     const refresh = () => {
