@@ -102,7 +102,7 @@ export function HomePage() {
   const renderSection = (title, items, enabled = true) => enabled && items.length > 0 && (
     <section className="content-section">
       <div className="section-heading"><h2>{title}</h2><span>{items.length}</span></div>
-      <div className="hymn-list">{items.slice(0, 8).map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} onPreferenceChange={() => setStatus(String(Date.now()))} />)}</div>
+      <div className="hymn-list">{items.slice(0, 8).map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div>
     </section>
   );
 
