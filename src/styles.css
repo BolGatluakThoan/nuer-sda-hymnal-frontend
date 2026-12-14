@@ -140,7 +140,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .footer-pages a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home-page { display: grid; gap: 28px; }
 .hero { position: relative; overflow: hidden; min-height: 270px; display: grid; grid-template-columns: 1fr minmax(330px, .72fr); align-items: center; gap: 38px; padding: 42px 48px; color: white; background: linear-gradient(120deg, #0d153e 0%, #1a237e 65%, #303f9f 100%); border-radius: 20px; box-shadow: var(--shadow); }
-.hero.hero-background-pending, .hero.hero-fullscreen { background: #0d153e; }
+.hero.hero-fullscreen { background: #0d153e; }
 .hero.hero-fullscreen { min-height: calc(100vh - 74px); min-height: calc(100svh - 74px); margin: -34px calc(50% - 50vw) 0; padding: 48px max(26px, calc((100vw - 1120px)/2)); border-radius: 0; }
 .hero-background-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
 .hero-background-image.is-loaded { opacity: 1; }
@@ -628,15 +628,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .admin-toolbar span { margin-left: auto; }
 }
 @media (min-width: 761px) and (max-width: 1440px) and (any-pointer: coarse) {
-  .hero-background-image, .welcome-background-image { object-fit: contain; }
-  .banner-carousel { background-repeat: no-repeat; background-size: cover, contain; }
+  .hero-background-image, .welcome-background-image { object-fit: cover; }
+  .banner-carousel { background-repeat: no-repeat; background-size: cover; }
 }
 @media (max-width: 760px) {
   html { -webkit-text-size-adjust: 115%; text-size-adjust: 115%; }
   .hero { grid-template-columns: 1fr; gap: 22px; min-height: unset; padding: 29px 23px; }
   .hero.hero-fullscreen { padding: 29px 23px; }
-  .hero-background-image, .welcome-background-image { object-fit: contain; }
-  .banner-carousel { background-repeat: no-repeat; background-size: cover, contain; }
+  .hero-background-image, .welcome-background-image { object-fit: cover; }
+  .banner-carousel { background-repeat: no-repeat; background-size: cover; }
 }
 @media (max-width: 700px) {
   .site-header { height: 64px; justify-content: space-between; padding: 0 16px; }

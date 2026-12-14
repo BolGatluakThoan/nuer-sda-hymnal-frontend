@@ -36,7 +36,6 @@ export function HomePage() {
     : backgroundBanners[0];
   const bannerBackgroundImage = backgroundBanner?.imageUrl || "";
   const latestHeroBackground = bannerBackgroundImage;
-  const backgroundDataLoading = config.loading || banners.loading;
   const heroBackgroundImage = latestHeroBackground;
   useEffect(() => {
     if (backgroundMode !== "slideshow" || backgroundBanners.length < 2) {
@@ -51,7 +50,6 @@ export function HomePage() {
   useEffect(() => {
     setLoadedBackground("");
   }, [latestHeroBackground]);
-  const backgroundPending = !heroBackgroundImage && backgroundDataLoading;
   const visibleBanners = backgroundMode === "slideshow"
     ? banners.data.filter((banner) => banner.title?.trim() || banner.description?.trim())
     : heroBackgroundImage
@@ -100,7 +98,7 @@ export function HomePage() {
   return (
     <div className="home-page">
       <section
-        className={`hero${heroBackgroundImage ? " hero-fullscreen" : backgroundPending ? " hero-background-pending" : ""}`}
+        className={`hero${heroBackgroundImage ? " hero-fullscreen" : ""}`}
       >
         {heroBackgroundImage && <>
           <img className={`hero-background-image${loadedBackground === heroBackgroundImage ? " is-loaded" : ""}`} src={heroBackgroundImage} alt="" aria-hidden="true" onLoad={() => setLoadedBackground(heroBackgroundImage)} />
