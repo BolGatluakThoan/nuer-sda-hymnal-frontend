@@ -2,7 +2,7 @@
 
 Download: `Nuer-SDA-Hymnal-1.0.apk`
 
-SHA-256: `DB21EE5FCAFD5C87B1556514EEB6AFA0E0534820BCFDB722507E866686A40455`
+SHA-256: `D57FF1F24CF42237267A74226F2CEF96BE46826BCAAEBD23B32C8B476597E411`
 
 This build includes 666 hymns and all configured banner/welcome images for first-install offline use.
 
