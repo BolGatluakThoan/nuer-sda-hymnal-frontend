@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Activity, Bell, BookOpen, Boxes, ChevronDown, ChevronRight, CircleUserRound, Eye, EyeOff, Image, Languages, LayoutDashboard, LogOut, Menu, Palette, Settings, Shield, SlidersHorizontal, Users, WifiOff, X } from "lucide-react";
-import { api, jsonBody, signAndUpload } from "../lib/api";
+import { api, jsonBody, signAndUpload, rememberAdminSessionToken, forgetAdminSessionToken } from "../lib/api";
 import { cacheWrite } from "../lib/offlineDb";
 import { DEFAULT_WELCOME_FOOTER_TEXT } from "../lib/welcome";
 import { getPublicText, PUBLIC_TEXT_FIELDS } from "../lib/publicText";
@@ -169,6 +169,7 @@ export function AdminApp() {
     setError("");
     try {
       const result = await api("/admin/auth/login", { method: "POST", body: jsonBody({ email, password }) });
+      rememberAdminSessionToken(result.token);
       setUser(result.user);
       navigate("/admin/dashboard", { replace: true });
     } catch (requestError) {
@@ -179,7 +180,11 @@ export function AdminApp() {
   };
   const logout = async () => {
     try { await api("/admin/auth/logout", { method: "POST" }); }
-    finally { setUser(null); navigate("/admin/login", { replace: true }); }
+    finally {
+      forgetAdminSessionToken();
+      setUser(null);
+      navigate("/admin/login", { replace: true });
+    }
   };
 
   if ((!online && !user) || sessionUnavailable) {
@@ -600,6 +605,8 @@ function ConfigManager({ section }) {
       </>}
       {!isHomepage && !isFeatures && !isPages && <>
         <h2>Application identity</h2>
+        {input("App footer text", ["copyrightText"])}
+        <p className="admin-help wide-field">The current year is added automatically before this text. You can enter this wording in Nuer or another language.</p>
         {input("Top welcome message", ["welcomePage", "welcomeMessage"])}
         {input("App title", ["welcomePage", "title"])}
         {input("Subtitle", ["welcomePage", "subtitle"])}
@@ -684,7 +691,7 @@ function LanguageManager() {
     {(fetchError || error) && <div className="admin-error" role="alert">{fetchError || error}</div>}
     {notice && <div className="admin-success" role="status">{notice}</div>}
     <div className="admin-panel admin-config-form">
-      <label className="wide-field">Filter labels<input id="public-text-filter" name="filterLabels" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Search label names or English text" /></label>
+      <label className="wide-field">Filter labels<NuerTextControl id="public-text-filter" name="filterLabels" value={filter} onChange={setFilter} placeholder="Search label names or English text" /></label>
       <p className="admin-help">Hymn titles and lyrics, announcements, banners, and welcome-screen content remain managed in their existing sections.</p>
       {groups.map((group) => (
         <section className="admin-config-form" key={group}>

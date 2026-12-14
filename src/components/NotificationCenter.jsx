@@ -4,15 +4,15 @@ import { Link } from "react-router-dom";
 import { usePreferences } from "../hooks/usePreferences";
 import { usePublicData } from "../hooks/usePublicData";
 import { updatePreferences } from "../lib/preferences";
-import { getHymnNotificationId } from "../lib/notifications";
+import { getHymnNotificationId, initializeNotificationBaseline } from "../lib/notifications";
 import { usePublicText } from "../lib/publicText";
 
 export function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const t = usePublicText();
   const preferences = usePreferences();
-  const { data: hymns, reload: reloadHymns } = usePublicData("/hymns", "hymns", []);
-  const { data: announcements, reload: reloadAnnouncements } = usePublicData("/announcements", "announcements", []);
+  const { data: hymns, loading: hymnsLoading, reload: reloadHymns } = usePublicData("/hymns", "hymns", []);
+  const { data: announcements, loading: announcementsLoading, reload: reloadAnnouncements } = usePublicData("/announcements", "announcements", []);
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
@@ -37,6 +37,10 @@ export function NotificationCenter() {
     const latestAnnouncements = announcements.map((item) => ({ id: `ann_${item.id}`, title: item.title, body: item.body, time: item.createdAt, type: "announcement" }));
     return [...recentHymns, ...latestAnnouncements].sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0)).slice(0, 40);
   }, [hymns, announcements, t]);
+  useEffect(() => {
+    if (preferences.notificationBaselineInitialized || hymnsLoading || announcementsLoading) return;
+    updatePreferences((current) => initializeNotificationBaseline(current, notifications));
+  }, [preferences.notificationBaselineInitialized, hymnsLoading, announcementsLoading, notifications]);
   const unreadNotifications = notifications.filter((item) => !preferences.readNotificationIds.includes(item.id));
   const unread = unreadNotifications.length;
   const notificationSummary = unread

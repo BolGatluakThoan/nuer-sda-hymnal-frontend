@@ -4,6 +4,7 @@ import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
 import { DEFAULT_WELCOME_FOOTER_TEXT, markWelcomeSeen } from "../lib/welcome";
 import { usePublicText } from "../lib/publicText";
+import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
 
 export function WelcomePage() {
   const t = usePublicText();
@@ -13,6 +14,7 @@ export function WelcomePage() {
   const welcome = config?.welcomePage || {};
   const style = welcome.animationStyle || "fade";
   const footerText = welcome.footerText ?? DEFAULT_WELCOME_FOOTER_TEXT;
+  const copyrightText = formatCopyrightText(config?.copyrightText ?? DEFAULT_COPYRIGHT_TEXT);
   const backgroundImageUrl = welcome.backgroundImageUrl;
   const logoImageUrl = welcome.logoImageUrl;
   const bibleVerseReference = typeof welcome.bibleVerseReference === "string" ? welcome.bibleVerseReference.trim() : "";
@@ -41,7 +43,7 @@ export function WelcomePage() {
         <Link className="primary-button" to="/" onClick={() => markWelcomeSeen()}>{welcome.buttonLabel || t("welcome.openHymnal")}<ArrowRight size={18} /></Link>
         {welcome.showResumeHymnLink && resumeHymnNumber && <Link className="welcome-resume-hymn" to={`/hymn/${resumeHymnNumber}`} onClick={() => markWelcomeSeen()}><BookOpen size={16} />{t("nav.returnToHymn", { number: resumeHymnNumber })}</Link>}
       </div>
-      {footerText && <div className="welcome-footer">{footerText}</div>}
+      {(footerText || copyrightText) && <div className="welcome-footer">{footerText && <div>{footerText}</div>}<div>{copyrightText}</div></div>}
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { PublicTextProvider, usePublicText } from "../lib/publicText";
 import { OfflineControls } from "./OfflineControls";
 import { getHymnSyncStatus, syncHymns } from "../lib/hymnSync";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
+import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
 import { requestPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
@@ -89,6 +90,7 @@ function PublicLayoutContent({ pathname, config }) {
   }, []);
 
   const title = config?.welcomePage?.title || "Nuer SDA Hymnal";
+  const copyrightText = formatCopyrightText(config?.copyrightText ?? DEFAULT_COPYRIGHT_TEXT);
   return (
     <div className={`app-shell${isWelcomePage ? " welcome-shell" : ""}`}>
       {!isWelcomePage && <header className="site-header">
@@ -108,7 +110,7 @@ function PublicLayoutContent({ pathname, config }) {
         {showResumeHymn && !isWelcomePage && <Link className="back-link" to={`/hymn/${resumeHymnNumber}`}><ArrowLeft size={17} />{resumeHymnLabel}</Link>}
         <Outlet />
       </main>
-      {!isWelcomePage && <footer className="site-footer">{title} <span>·</span> {t("nav.footerSuffix")}<nav className="footer-pages" aria-label="Information"><Link to="/about">{t("nav.about")}</Link><Link to="/contact">{t("nav.contact")}</Link></nav></footer>}
+      {!isWelcomePage && <footer className="site-footer">{title} <span>·</span> {t("nav.footerSuffix")}{copyrightText && <> <span>·</span> {copyrightText}</>}<nav className="footer-pages" aria-label="Information"><Link to="/about">{t("nav.about")}</Link><Link to="/contact">{t("nav.contact")}</Link></nav></footer>}
       {!isWelcomePage && <div className="mobile-bottom-nav">
         <NavLink to="/" end><Home size={18} /><small>{t("nav.home")}</small></NavLink>
         <NavLink to="/search"><Search size={18} /><small>{t("nav.search")}</small></NavLink>

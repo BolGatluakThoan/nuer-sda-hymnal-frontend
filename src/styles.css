@@ -350,16 +350,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .font-stepper button:disabled { opacity: .4; }
 .privacy-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
 .welcome-view-button { margin-top: 12px; }
-.welcome-screen { width: 100%; min-height: 100vh; min-height: 100dvh; position: relative; display: grid; place-items: center; overflow: hidden; padding: 104px 20px 64px; color: white; background: radial-gradient(circle at 75% 20%,#3445a3 0%,transparent 40%),linear-gradient(130deg,#0d153e,#1a237e); background-position: center; background-size: cover; border-radius: 0; }
+.welcome-screen { width: 100%; height: 100vh; height: 100dvh; position: relative; display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow-x: hidden; overflow-y: auto; padding: 0 20px; color: white; background: radial-gradient(circle at 75% 20%,#3445a3 0%,transparent 40%),linear-gradient(130deg,#0d153e,#1a237e); background-position: center; background-size: cover; border-radius: 0; }
 .welcome-background-fill, .welcome-background-image { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .welcome-background-fill { z-index: 0; object-fit: cover; filter: blur(16px); opacity: .7; transform: scale(1.06); }
 .welcome-background-image { z-index: 1; object-fit: cover; }
 .welcome-background-overlay { position: absolute; z-index: 2; inset: 0; background: linear-gradient(120deg,rgba(8,15,37,.58),rgba(8,15,37,.3)); pointer-events: none; }
-.welcome-header { position: absolute; z-index: 3; top: 0; left: 0; width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: max(13px,env(safe-area-inset-top)) 22px 13px; background: rgba(8,15,37,.38); border-bottom: 0; backdrop-filter: blur(10px); }
+.welcome-header { position: sticky; top: 0; z-index: 8; width: calc(100% + 40px); min-height: 58px; display: flex; align-items: center; justify-content: center; margin: 0 -20px; padding: max(13px,env(safe-area-inset-top)) 22px 13px; background: rgba(8,15,37,.38); border-bottom: 0; backdrop-filter: blur(10px); }
 .welcome-brand-logo { position: absolute; left: 22px; width: auto; height: auto; max-width: min(130px,18vw); max-height: 40px; padding: 0; object-fit: contain; background: transparent; border-radius: 8px; }
-.welcome-top-message { width: 100%; margin: 0; padding: 0; color: white; font-size: clamp(16px,2.2vw,24px); font-weight: 800; line-height: 1.3; letter-spacing: .015em; text-align: center; text-shadow: 0 2px 16px rgba(0,0,0,.5); }
+.welcome-top-message { width: 100%; margin: 0; padding: 0; color: white; font-size: clamp(16px,2.2vw,24px); font-weight: 800; line-height: 1.3; letter-spacing: .015em; text-align: center; text-shadow: 0 2px 16px rgba(0,0,0,.5); overflow-wrap: anywhere; }
 .welcome-header.has-logo .welcome-top-message { padding: 0 150px; }
-.welcome-content { position: relative; z-index: 3; max-width: 600px; padding: 35px; text-align: center; animation: fade-up .8s ease both; }
+.welcome-content { position: relative; z-index: 3; align-self: center; justify-self: center; width: 100%; min-height: 0; max-width: 600px; padding: 35px; text-align: center; animation: fade-up .8s ease both; }
 .animate-none .welcome-content { animation: none; }
 .animate-slide .welcome-content { animation-name: slide-up; }
 .welcome-logo { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 20px; color: #ffe180; background: rgba(255,255,255,.12); border-radius: 18px; }
@@ -373,7 +373,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .welcome-scripture figcaption { margin-top: 7px; color: #ffe180; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-align: right; }
 .welcome-scripture.reference-only { text-align: center; }
 .welcome-scripture.reference-only figcaption { margin-top: 0; text-align: center; }
-.welcome-footer { position: absolute; z-index: 3; right: 16px; bottom: max(22px,env(safe-area-inset-bottom)); left: 16px; color: rgba(255,255,255,.75); font-size: 12px; line-height: 1.4; letter-spacing: .04em; text-align: center; }
+.welcome-footer { position: relative; z-index: 3; padding: 16px 0 max(22px,env(safe-area-inset-bottom)); color: rgba(255,255,255,.75); font-size: 12px; line-height: 1.4; letter-spacing: .04em; text-align: center; overflow-wrap: anywhere; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slide-up { from { opacity: .5; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
 @media (max-width: 460px) {

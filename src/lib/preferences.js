@@ -15,6 +15,7 @@ const defaults = {
   recentlyOpened: [],
   downloadedAudio: [],
   readNotificationIds: [],
+  notificationBaselineInitialized: false,
   settings: {
     theme: "dark",
     fontSize: 18,
