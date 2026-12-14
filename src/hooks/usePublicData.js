@@ -10,34 +10,13 @@ const REQUEST_TIMEOUT_MS = 15_000;
 let sharedHymns = null;
 const publicRequests = new Map();
 
-async function readBundledPublicData(path) {
-  const filename = path === "/config"
-    ? "config.json"
-    : path === "/banners"
-      ? "banners.json"
-      : path === "/announcements"
-        ? "announcements.json"
-        : null;
-  if (!filename) return null;
-  try {
-    const response = await fetch(`${import.meta.env?.BASE_URL || "/"}offline/${filename}`);
-    if (!response.ok) return null;
-    const value = await response.json();
-    return path === "/config" ? value : value;
-  } catch {
-    return null;
-  }
-}
-
 async function readCachedData(path) {
   if (path === "/hymns") {
     await initializeBundledHymnDatabase();
     const hymns = await getCachedHymns();
     if (hymns.length) return hymns;
   }
-  const cached = await cacheRead(path);
-  if (cached !== null) return cached;
-  return readBundledPublicData(path);
+  return cacheRead(path);
 }
 
 async function fetchPublicData(path) {

@@ -10,6 +10,8 @@ import { usePreferences } from "../hooks/usePreferences";
 import { getPreferences, MAX_RECENTLY_OPENED_HYMNS } from "../lib/preferences";
 import { usePublicText } from "../lib/publicText";
 
+let lastKnownHeroBackground = "";
+let lastLoadedHeroBackground = "";
 const HERO_BACKGROUND_INTERVAL_MS = 6000;
 
 export function HomePage() {
@@ -24,6 +26,8 @@ export function HomePage() {
   const [backgroundSlideIndex, setBackgroundSlideIndex] = useState(0);
   const navigate = useNavigate();
   const numberInputRef = useRef(null);
+  const [cachedHeroBackground, setCachedHeroBackground] = useState(lastKnownHeroBackground);
+  const [loadedBackground, setLoadedBackground] = useState(lastLoadedHeroBackground);
   const [params] = useSearchParams();
   const category = params.get("category") || "";
   const homepage = config.data?.homepage || {};
@@ -35,7 +39,8 @@ export function HomePage() {
     : backgroundBanners[0];
   const bannerBackgroundImage = backgroundBanner?.imageUrl || "";
   const latestHeroBackground = bannerBackgroundImage;
-  const heroBackgroundImage = latestHeroBackground;
+  const backgroundDataLoading = config.loading || banners.loading;
+  const heroBackgroundImage = latestHeroBackground || (backgroundDataLoading ? cachedHeroBackground : "");
   useEffect(() => {
     if (backgroundMode !== "slideshow" || backgroundBanners.length < 2) {
       setBackgroundSlideIndex(0);
@@ -46,6 +51,16 @@ export function HomePage() {
     }, HERO_BACKGROUND_INTERVAL_MS);
     return () => window.clearInterval(intervalId);
   }, [backgroundMode, backgroundBanners.length]);
+  useEffect(() => {
+    if (backgroundDataLoading) return;
+    lastKnownHeroBackground = latestHeroBackground;
+    setCachedHeroBackground(latestHeroBackground);
+    if (lastLoadedHeroBackground && lastLoadedHeroBackground !== latestHeroBackground) {
+      lastLoadedHeroBackground = "";
+      setLoadedBackground("");
+    }
+  }, [backgroundDataLoading, latestHeroBackground]);
+  const backgroundPending = !heroBackgroundImage && backgroundDataLoading;
   const visibleBanners = backgroundMode === "slideshow"
     ? banners.data.filter((banner) => banner.title?.trim() || banner.description?.trim())
     : heroBackgroundImage
@@ -94,10 +109,11 @@ export function HomePage() {
   return (
     <div className="home-page">
       <section
-        className={`hero${heroBackgroundImage ? " hero-fullscreen" : ""}`}
+        className={`hero${heroBackgroundImage ? " hero-fullscreen" : backgroundPending ? " hero-background-pending" : ""}`}
       >
         {heroBackgroundImage && <>
-          <img className="hero-background-image" src={heroBackgroundImage} alt="" aria-hidden="true" />
+          <img className="hero-background-fill" src={heroBackgroundImage} alt="" aria-hidden="true" />
+          <img className={`hero-background-image${loadedBackground === heroBackgroundImage ? " is-loaded" : ""}`} src={heroBackgroundImage} alt="" aria-hidden="true" onLoad={() => { lastLoadedHeroBackground = heroBackgroundImage; setLoadedBackground(heroBackgroundImage); }} />
           <div className="hero-background-overlay" aria-hidden="true" />
         </>}
         {homepage.showAnnouncements !== false && announcements.data.length > 0 && <section className="announcement-strip hero-announcement" aria-label={t("home.announcementsAria")}><Bell size={18} /><div><strong>{announcements.data[0].title}</strong><span>{announcements.data[0].body}</span></div></section>}
