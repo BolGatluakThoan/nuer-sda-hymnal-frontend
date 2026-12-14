@@ -598,7 +598,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .projection-screen footer .projection-text-shortcut { gap: 5px; padding: 0 10px; }
   .projection-screen footer .projection-text-shortcut span { font-size: 12px; }
   .projection-screen footer select { width: 130px; }
-  .hero.hero-fullscreen { min-height: 520px; }
+  .hero.hero-fullscreen { min-height: calc(100svh - 64px); }
   .site-footer { padding-bottom: 75px; }
 }
 @media (max-width: 900px) {
@@ -666,7 +666,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .setting-row small, .privacy-note { font-size: 12px; }
   .site-footer { padding-bottom: 75px; }
   .hero { grid-template-columns: 1fr; gap: 22px; min-height: unset; padding: 29px 23px; }
-  .hero.hero-fullscreen { min-height: 500px; margin: -22px -16px 0; padding: 29px 23px; }
+  .hero.hero-fullscreen { min-height: calc(100dvh - 64px); margin: -22px -16px 0; padding: 29px 23px; }
   .hero-copy { padding: 18px 16px; text-align: center; background: rgba(13,21,40,.14); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,.08); backdrop-filter: blur(2px); }
   .hero-copy p { margin-right: auto; margin-left: auto; color: rgba(255,255,255,.86); }
   .hero h1 { font-size: 36px; }
