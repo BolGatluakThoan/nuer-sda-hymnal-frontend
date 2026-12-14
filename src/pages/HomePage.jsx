@@ -24,7 +24,6 @@ export function HomePage() {
   const [backgroundSlideIndex, setBackgroundSlideIndex] = useState(0);
   const navigate = useNavigate();
   const numberInputRef = useRef(null);
-  const [loadedBackground, setLoadedBackground] = useState("");
   const [params] = useSearchParams();
   const category = params.get("category") || "";
   const homepage = config.data?.homepage || {};
@@ -47,9 +46,6 @@ export function HomePage() {
     }, HERO_BACKGROUND_INTERVAL_MS);
     return () => window.clearInterval(intervalId);
   }, [backgroundMode, backgroundBanners.length]);
-  useEffect(() => {
-    setLoadedBackground("");
-  }, [latestHeroBackground]);
   const visibleBanners = backgroundMode === "slideshow"
     ? banners.data.filter((banner) => banner.title?.trim() || banner.description?.trim())
     : heroBackgroundImage
@@ -101,7 +97,7 @@ export function HomePage() {
         className={`hero${heroBackgroundImage ? " hero-fullscreen" : ""}`}
       >
         {heroBackgroundImage && <>
-          <img className={`hero-background-image${loadedBackground === heroBackgroundImage ? " is-loaded" : ""}`} src={heroBackgroundImage} alt="" aria-hidden="true" onLoad={() => setLoadedBackground(heroBackgroundImage)} />
+          <img className="hero-background-image" src={heroBackgroundImage} alt="" aria-hidden="true" />
           <div className="hero-background-overlay" aria-hidden="true" />
         </>}
         {homepage.showAnnouncements !== false && announcements.data.length > 0 && <section className="announcement-strip hero-announcement" aria-label={t("home.announcementsAria")}><Bell size={18} /><div><strong>{announcements.data[0].title}</strong><span>{announcements.data[0].body}</span></div></section>}
