@@ -141,11 +141,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .home-page { display: grid; gap: 28px; }
 .hero { position: relative; overflow: hidden; min-height: 270px; display: grid; grid-template-columns: 1fr minmax(330px, .72fr); align-items: center; gap: 38px; padding: 42px 48px; color: white; background: linear-gradient(120deg, #0d153e 0%, #1a237e 65%, #303f9f 100%); border-radius: 20px; box-shadow: var(--shadow); }
 .hero.hero-fullscreen { background: #0d153e; }
-.hero.hero-fullscreen { min-height: calc(100vh - 74px); min-height: calc(100svh - 74px); margin: -34px calc(50% - 50vw) 0; padding: 48px max(26px, calc((100vw - 1120px)/2)); border-radius: 0; }
-.hero-background-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
-.hero-background-image.is-loaded { opacity: 1; }
+.hero.hero-fullscreen { min-height: 580px; margin: -34px calc(50% - 50vw) 0; padding: 48px max(26px, calc((100vw - 1120px)/2)); border-radius: 0; }
+.hero-background-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 1; }
 .hero-background-overlay { position: absolute; z-index: 1; inset: 0; background: linear-gradient(120deg,rgba(8,15,37,.68),rgba(8,15,37,.4)); pointer-events: none; }
-..hero-copy, .hero-search { position: relative; z-index: 2; min-width: 0; }
+.hero-copy, .hero-search { position: relative; z-index: 2; min-width: 0; }
 .search-field-control { position: relative; }
 .search-field-wrap.keyboard-open .search-suggestions { position: static; max-height: 180px; margin-top: 8px; }
 .search-suggestions { position: absolute; z-index: 12; top: calc(100% + 7px); right: 0; left: 0; max-height: min(280px, 42vh); overflow-y: auto; padding: 6px; color: var(--text); background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.24); backdrop-filter: blur(12px); }
@@ -599,7 +598,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .projection-screen footer .projection-text-shortcut { gap: 5px; padding: 0 10px; }
   .projection-screen footer .projection-text-shortcut span { font-size: 12px; }
   .projection-screen footer select { width: 130px; }
-  .hero.hero-fullscreen { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); }
+  .hero.hero-fullscreen { min-height: 520px; }
   .site-footer { padding-bottom: 75px; }
 }
 @media (max-width: 900px) {
@@ -667,7 +666,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .setting-row small, .privacy-note { font-size: 12px; }
   .site-footer { padding-bottom: 75px; }
   .hero { grid-template-columns: 1fr; gap: 22px; min-height: unset; padding: 29px 23px; }
-  .hero.hero-fullscreen { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); margin: -22px -16px 0; padding: 29px 23px; }
+  .hero.hero-fullscreen { min-height: 500px; margin: -22px -16px 0; padding: 29px 23px; }
   .hero-copy { padding: 18px 16px; text-align: center; background: rgba(13,21,40,.14); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; box-shadow: 0 8px 18px rgba(0,0,0,.08); backdrop-filter: blur(2px); }
   .hero-copy p { margin-right: auto; margin-left: auto; color: rgba(255,255,255,.86); }
   .hero h1 { font-size: 36px; }
