@@ -112,7 +112,6 @@ export function HomePage() {
         className={`hero${heroBackgroundImage ? " hero-fullscreen" : backgroundPending ? " hero-background-pending" : ""}`}
       >
         {heroBackgroundImage && <>
-          <img className="hero-background-fill" src={heroBackgroundImage} alt="" aria-hidden="true" />
           <img className={`hero-background-image${loadedBackground === heroBackgroundImage ? " is-loaded" : ""}`} src={heroBackgroundImage} alt="" aria-hidden="true" onLoad={() => { lastLoadedHeroBackground = heroBackgroundImage; setLoadedBackground(heroBackgroundImage); }} />
           <div className="hero-background-overlay" aria-hidden="true" />
         </>}

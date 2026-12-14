@@ -10,13 +10,34 @@ const REQUEST_TIMEOUT_MS = 15_000;
 let sharedHymns = null;
 const publicRequests = new Map();
 
+async function readBundledPublicData(path) {
+  const filename = path === "/config"
+    ? "config.json"
+    : path === "/banners"
+      ? "banners.json"
+      : path === "/announcements"
+        ? "announcements.json"
+        : null;
+  if (!filename) return null;
+  try {
+    const response = await fetch(`${import.meta.env?.BASE_URL || "/"}offline/${filename}`);
+    if (!response.ok) return null;
+    const value = await response.json();
+    return path === "/config" ? value : value;
+  } catch {
+    return null;
+  }
+}
+
 async function readCachedData(path) {
   if (path === "/hymns") {
     await initializeBundledHymnDatabase();
     const hymns = await getCachedHymns();
     if (hymns.length) return hymns;
   }
-  return cacheRead(path);
+  const cached = await cacheRead(path);
+  if (cached !== null) return cached;
+  return readBundledPublicData(path);
 }
 
 async function fetchPublicData(path) {
@@ -75,12 +96,12 @@ export function usePublicData(path, key, initialValue) {
           hymns = await getCachedHymns();
         }
         updateData(hymns);
-        setError(hymns.length ? (!navigator.onLine ? t("status.offline") : "") : t("status.manualSync"));
+        setError(hymns.length ? "" : (navigator.onLine ? t("status.manualSync") : ""));
         return;
       }
 
       if (!navigator.onLine) {
-        setError(cached !== null ? t("status.offline") : t("status.loadError"));
+        setError("");
         return;
       }
 
@@ -92,9 +113,9 @@ export function usePublicData(path, key, initialValue) {
       if (isNetworkError(requestError) || !navigator.onLine) {
         if (cached !== null) {
           updateData(cached);
-          setError(t("status.offline"));
+          setError("");
         } else {
-          setError(t("status.loadError"));
+          setError("");
         }
       } else {
         setError(requestError.message);
