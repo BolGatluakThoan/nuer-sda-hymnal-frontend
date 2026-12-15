@@ -2,30 +2,33 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+const base = process.env.GITHUB_PAGES === "true" ? "/nuer-sda-hymnal-frontend/" : "/";
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "pwa-192x192.png", "pwa-512x512.png"],
       manifest: {
-        id: "/",
+        id: base,
         name: "Nuer SDA Hymnal",
         short_name: "Nuer Hymnal",
         description: "Nuer SDA Hymnal — worship in your language.",
         theme_color: "#1a237e",
         background_color: "#0d153e",
         display: "standalone",
-        start_url: "/",
-        scope: "/",
         icons: [
-          { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
-          { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+          { src: `${base}pwa-192x192.png`, sizes: "192x192", type: "image/png" },
+          { src: `${base}pwa-512x512.png`, sizes: "512x512", type: "image/png" },
         ],
+        start_url: base,
+        scope: base,
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2,ttf}"],
-        navigateFallback: "/index.html",
+        navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
