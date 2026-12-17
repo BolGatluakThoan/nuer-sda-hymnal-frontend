@@ -7,9 +7,339 @@ function replacePdfDigit(text, digit, replacement) {
     : previous + replacement.repeat(run.length));
 }
 
-export function correctNuerText(text) {
+const additionalPdfCorrections = [
+  {
+    signature: "Yecu c[v Ben[df Thi;k",
+    before: "Yecu cŋɛ Benŋdf Thi;k",
+    after: "Yecu cäŋ Benädɛ Thia̲k",
+  },
+  {
+    signature: "Jfn Cf X[ Moc Dit",
+    before: "Jfn Cf ŋŋ Moc Dit",
+    after: "Jɛn Cɛ ɣä Moc Dit",
+  },
+  {
+    signature: `B2 ksn j1k kf gu;;th ruqnwaav gek[
+yi11r in busy nhial, gu;;th in b2 jiath
+lsac kffliw thuqk th2n. C[v in w;;
+cuqv thok r\\\\k Dha-ysn gu;;th in caa
+thukf lfp, k[ baa jfn thuqk teek[ xsaa.`,
+    before: `B2 ksn j1k kf gu;;th ruqnwaav gek[
+yi11r in busy nhial, gu;;th in b2 jiath
+lsac kffliw thuqk th2n. C[v in w;;
+cuqv thok r\\\\k Dha-ysn gu;;th in caa
+thukf lfp, k[ baa jfn thuqk teek[ xsaa.`,
+    after: `Bi̲ kɔn jëk kɛ gua̲a̲th ruɔ̲nwaaŋ gekä
+yiëër in buɔy nhial, gua̲a̲th in bi̲ jiath
+lɔac kɛɛliw thuɔ̲k thi̲n. Cäŋ in wa̲a̲
+cuɔ̲ŋ thok rɛ̈ɛ̈k Dha-yɔn gua̲a̲th in caa
+thukɛ lɛp, kä baa jɛn thuɔ̲k teekä ɣɔaa.`,
+  },
+  {
+    signature: `(Bë kɔn ja̲k kɛ runwav) (bë l;r
+malf). (Ban nyuur thok yia̲a̲r
+teekŋ) t\\thlɔaac mi̲ /caa dee luŋɛ
+kɛ lŋr. (Biŋ ɛ;c kɛ gu;th
+ruqnwaav) (bë ɛ;ckf gu;th
+ruqnwaav) (t\\thlɔaac mi̲ dëët) (bë
+kɔn ja̲k kɛ runwav) rfy r\\\\k in te̲e̲
+(guŋth vuaan)`,
+    before: `(Bë kɔn ja̲k kɛ runwav) (bë l;r
+malf). (Ban nyuur thok yia̲a̲r
+teekŋ) t\\thlɔaac mi̲ /caa dee luŋɛ
+kɛ lŋr. (Biŋ ɛ;c kɛ gu;th
+ruqnwaav) (bë ɛ;ckf gu;th
+ruqnwaav) (t\\thlɔaac mi̲ dëët) (bë
+kɔn ja̲k kɛ runwav) rfy r\\\\k in te̲e̲
+(guŋth vuaan)`,
+    after: `(Bi̲ kɔn Jëk kɛ runwaŋ) (bi̲ la̲r
+malɛ). (Ban nyuur thok yia̲a̲r
+teekä) tɛ̈thlɔaac mi̲ /caa dee luŋɛ
+kɛ lŋr. (Biŋ ɛa̲c kɛ gua̲th
+ruɔ̲nwaaŋ) (bi̲ ɛa̲ckɛ gua̲th
+ruɔ̲nwaaŋ) (tɛ̈thlɔaac mi̲ dëët) (bi̲
+kɔn Jëk kɛ runwaŋ) rɛy rɛ̈ɛ̈k in te̲e̲
+(guŋth ŋuaan)`,
+  },
+  {
+    signature: `(B2 ksn j1k kf runwav) (b2 l;r
+malf). (Ban nyuur thok yi11r
+teek[) t\\thlsaac m2 /caa dee lu[v
+kf l[r. (Bi[ v;c kf gu;th
+ruqnwaav) (b2 v;ckf gu;th
+ruqnwaav) (t\\thlsaac m2 d22t) (b2
+ksn j1k kf runwav) rfy r\\\\k in t33
+(gu[th vuaan)`,
+    before: `(B2 ksn j1k kf runwav) (b2 l;r
+malf). (Ban nyuur thok yi11r
+teek[) t\\thlsaac m2 /caa dee lu[v
+kf l[r. (Bi[ v;c kf gu;th
+ruqnwaav) (b2 v;ckf gu;th
+ruqnwaav) (t\\thlsaac m2 d22t) (b2
+ksn j1k kf runwav) rfy r\\\\k in t33
+(gu[th vuaan)`,
+    after: `(Bi̲ kɔn Jëk kɛ runwaŋ) (bi̲ la̲r
+malɛ). (Ban nyuur thok yiëër
+teekä) tɛ̈thlɔaac mi̲ /caa dee luäŋ
+kɛ lär. (Biä ŋa̲c kɛ gua̲th
+ruɔ̲nwaaŋ) (bi̲ ŋa̲ckɛ gua̲th
+ruɔ̲nwaaŋ) (tɛ̈thlɔaac mi̲ di̲i̲t) (bi̲
+kɔn Jëk kɛ runwaŋ) rɛy rɛ̈ɛ̈k in te̲e̲
+(guäth ŋuaan)`,
+  },
+  {
+    signature: `Cf x;;ck[ diaal k;n a we n2 k[ c[v
+in busy, Jfn cf x[ moc dit; f dit m2
+g[[y naath. F dit m2 g[[y naath fn
+min b[ kft k[ b2 t\\th lsac kiet
+rfyd[, Jfn cf x[ moc dit; f dit m2
+g[[y naath.`,
+    before: `Cf x;;ckŋ diaal k;n a we në kŋ cŋɛ
+in buɔy, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath. F dit më gŋŋy naath fn
+min bŋ kft kŋ bë t\\th lɔac kiet
+rfydŋ, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath.`,
+    after: `Cɛ ɣa̲a̲ckä diaal ka̲n a we ni̲ kä cäŋ
+in buɔy, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath. Ɛ dit mi̲ gääy naath ɛn
+min bä kɛt kä bi̲ tɛ̈th lɔac kiet
+rɛydä, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`,
+  },
+  {
+    signature: `(Jfn cf x[ moc dit) (b[ kiet kf jf)
+(Jfn cf x[ lony) (k[ duer kfnf diw)
+(Liakf Ci]tdf) (fn Ku[[r[) (kf dit`,
+    before: `(Jfn cf ŋŋ moc dit) (bŋ kiet kf jf)
+(Jfn cf ŋŋ lony) (kŋ duer kfnf diw)
+(Liakf Ciɛtdf) (fn Kuŋŋrŋ) (kf dit
+më gŋŋy naath) (f duɛdŋ p;ny.)`,
+    after: `(Jɛn cɛ ɣä moc dit) (bä kiet kɛ jɛ)
+(Jɛn cɛ ɣä lony) (kä duer kɛnɛ diw)
+(Liakɛ Ciötdɛ) (ɛn Kuäärä) (kɛ dit
+mi̲ gääy naath) (ɛ duŋdä pa̲ny.)`,
+  },
+  {
+    signature: "Kf ŋɛɛ caa ŋŋ kŋn /cŋn bë lf lëw /cë",
+    before: `Kf ŋɛɛ caa ŋŋ kŋn /cŋn bë lf lëw /cë
+kɔn bëlf dŋk piny, Jfn cf ŋŋ moc
+dit; f dit më gŋŋy naath. Kfn nën
+tqtq rfy muqqn in gɔaa bë kɔn kft në
+diit, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath.`,
+    after: `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̲tɔ̲ rɛy muɔ̲ɔ̲n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`,
+  },
+  {
+    signature: "Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲",
+    before: `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̱tɔ̱ rɛy muɔ̱ɔ̱n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`,
+    after: `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̲tɔ̲ rɛy muɔ̲ɔ̲n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`,
+  },
+  {
+    signature: "L;t Kusth votdf d2t, g==rf v11r t2",
+    before: `L;t Kuɔth votdf dët, g==rf ɛa̲a̲r të
+vuan, kf ŋɛɛ nfy tin te̲e̲ thën tŋŋmf
+kuiykf, palnf kf ŋɛɛ dee Kuoth
+ɛa̲a̲r kakŋ rep, fn Yecu cë cŋɛ
+Benŋdf cop.`,
+    after: `La̲t Kuɔth ŋotdɛ di̲t, go̲o̲rɛ ŋa̲a̲r ti̲
+ŋuan, kɛ ɣöö nɛy tin te̲e̲ thi̲n täämɛ
+kuiykɛ, palnɛ kɛ ɣöö dee Kuoth
+ŋëër kakä rep, ɛn Yecu ci̲ cäŋ
+Benädɛ cop.`,
+  },
+  {
+    signature: "Yecu bf ben; bf luny jsk f nysk",
+    before: `Yecu bf ben; bf luny jɔk f nyɔk
+fn Yecu, Jfn bf dhil ben. (Bf
+puqth ben nɛɛv nfy tin cif ɛŋth,
+nfy tin cë Jf ɛŋth a gɔaa.)`,
+    after: `Yecu bɛ ben; bɛ luny jɔk ɛ nyɔk
+ɛn Yecu, Jɛn bɛ dhil ben. (Bɛ
+puɔ̱th ben nööŋ nɛy tin ciɛ ŋäth,
+nɛy tin ci̲ Jɛ ŋäth a gɔaa.)`,
+  },
+  {
+    signature: "Cf thi;k b2 w[v nath diaal f",
+    before: `Cf thi;k bë wŋɛ nath diaal f
+nfn, bf puqthdf nɛv nfy tin cë
+Jf lŋtëkŋ a gɔaa.`,
+    after: `Cɛ thia̲k bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̱thdɛ nɛŋ nɛy tin ci̲
+Jɛ läti̲kä a gɔaa.`,
+  },
+  {
+    signature: "F nysk, b2 w[v nath diaal f",
+    before: `F nyɔk, bë wŋɛ nath diaal f
+nfn, bf puqthdf nɛv nfy tin cë
+Jf ɛŋth a gɔaa tin cë Jf lŋtëkŋ.`,
+    after: `Ɛ nyɔk, bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̱thdɛ nöŋ nɛy tin ci̲
+Jɛ ŋäth a gɔaa tin ci̲ Jɛ läti̲kä.`,
+  },
+  {
+    signature: "Fn t[[mf t22 rfy Kusth, k[ 2 ruun b2",
+    before: `Fn tŋŋmf tëë rfy Kuɔth, kŋ 2 ruun bë
+jiffn kɔr Kuɔth bë we kŋ jiŋŋk. here
+bendf fn Yecu bf jë jek winëth? Fn
+Yecu cë cŋɛ Benŋdf thi;k.`,
+    after: `Ɛn täämɛ ti̲i̲ rɛy Kuɔth, kä i̲ ruun bi̲
+jiɛɛn kɔr Kuɔth bi̲ we kä jiääk.
+bendɛ ɛn Yecu bɛ ji̲ jek wini̲th? Ɛn
+Yecu ci̲ cäŋ Benädɛ thia̲k.`,
+  },
+  {
+    signature: `Fn t[[mf t22 rfy Kusth, k[ 2 ruun b2
+jiffn ksr Kusth b2 we k[ ji[[k. here
+bendf fn Yecu bf j2 jek win2th? Fn
+Yecu c2 c[v Ben[df thi;k.`,
+    before: `Fn t[[mf t22 rfy Kusth, k[ 2 ruun b2
+jiffn ksr Kusth b2 we k[ ji[[k. here
+bendf fn Yecu bf j2 jek win2th? Fn
+Yecu c2 c[v Ben[df thi;k.`,
+    after: `Ɛn täämɛ ti̲i̲ rɛy Kuɔth, kä i̲ ruun bi̲
+jiɛɛn kɔr Kuɔth bi̲ we kä jiääk.
+bendɛ ɛn Yecu bɛ ji̲ jek wini̲th? Ɛn
+Yecu ci̲ cäŋ Benädɛ thia̲k.`,
+  },
+  {
+    signature: "A laik t33 kf Kuoth kf c[v fmf, b2",
+    before: `A laik te̲e̲ kf Kuoth kf cŋɛ fmf, bë
+ŋŋn a lŋŋt Kuɔth më duɛdf p;ny.
+/Cŋn bë we kŋ ŋɔwmŋnë pek teekŋ.
+Fn Yecu cë cŋɛ Benŋdf cop.`,
+    after: `A liak te̲e̲ kɛ Kuoth kɛ cäŋ ɛmɛ, bi̲
+ɣän a läät Kuɔth mi̲ duŋdɛ pa̲ny.
+/Cän bi̲ we kä ɣɔwmäni̲ pek teekä.
+Ɛn Yecu ci̲ cäŋ Benädɛ cop.`,
+  },
+  {
+    signature: `A laik t33 kf Kuoth kf c[v fmf, b2
+x[n a l[[t Kusth m2 duvdf p;ny.
+/C[n b2 we k[ xswm[n2 pek teek[.
+Fn Yecu c2 c[v Ben[df cop.`,
+    before: `A laik t33 kf Kuoth kf c[v fmf, b2
+x[n a l[[t Kusth m2 duvdf p;ny.
+/C[n b2 we k[ xswm[n2 pek teek[.
+Fn Yecu c2 c[v Ben[df cop.`,
+    after: `A liak te̲e̲ kɛ Kuoth kɛ cäŋ ɛmɛ, bi̲
+ɣän a läät Kuɔth mi̲ duŋdɛ pa̲ny.
+/Cän bi̲ we kä ɣɔwmäni̲ pek teekä.
+Ɛn Yecu ci̲ cäŋ Benädɛ cop.`,
+  },
+];
+
+function whitespaceFlexiblePattern(text) {
+  const escapedParts = text.normalize("NFC").trim().split(/\s+/u)
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"));
+  return new RegExp(escapedParts.join("\\s+"), "u");
+}
+
+const newPdfFontGlyphs = new Map([
+  ["f", "ɛ"],
+  ["F", "Ɛ"],
+  ["x", "ɣ"],
+  ["X", "\uE000"],
+  ["[", "ä"],
+  ["]", "ö"],
+  ["2", "i\u0332"],
+  ["1", "ë"],
+  ["=", "o\u0332"],
+  ["s", "ɔ"],
+  ["q", "ɔ\u0332"],
+  ["v", "ŋ"],
+  ["\\", "ɛ\u0308"],
+]);
+
+function decodeNewPdfFontText(text) {
+  return Array.from(text, (character) => newPdfFontGlyphs.get(character) ?? character).join("")
+    .replace(/(?<=\p{L});+(?=\p{L})/gu, (sequence) => "a\u0332".repeat(sequence.length))
+    .replace(/(?<![\p{L}\p{M}])o(?![\p{L}\p{M}])/gu, "ö");
+}
+
+function applyAdditionalPdfCorrections(input, corrected) {
+  for (const { signature, before, after } of additionalPdfCorrections) {
+    const beforePattern = whitespaceFlexiblePattern(before);
+    if (!whitespaceFlexiblePattern(signature).test(input) && !beforePattern.test(input)) continue;
+    corrected = corrected.replace(beforePattern, () => after);
+  }
+  return corrected;
+}
+
+function applyLearnedNewPdfCorrections(text) {
+  return text
+    .replace(/(?<!\p{L})Jfn(\s+)cf(\s+)ŋŋ(\s+)moc(\s+)dit(?!\p{L})/gu,
+      (_, first, second, third, fourth) => `Jɛn${first}cɛ${second}ɣä${third}moc${fourth}dit`)
+    .replace(/(?<!\p{L})Jfn(\s+)Cf(\s+)ŋŋ(\s+)Moc(\s+)Dit(?!\p{L})/gu,
+      (_, first, second, third, fourth) => `Jɛn${first}Cɛ${second}Ɣä${third}Moc${fourth}Dit`)
+    .replace(/(?<!\p{L})F(\s+)dit(\s+)më(\s+)gŋŋy(\s+)naath(?!\p{L})/gu,
+      (_, first, second, third, fourth) => `Ɛ${first}dit${second}mi̲${third}gääy${fourth}naath`)
+    .replace(/(?<!\p{L})f(\s+)dit(\s+)më(\s+)gŋŋy(\s+)naath(?!\p{L})/gu,
+      (_, first, second, third, fourth) => `ɛ${first}dit${second}mi̲${third}gääy${fourth}naath`)
+    .replace(/(?<!\p{L})gŋŋy(?!\p{L})/gu, "gääy")
+    .replace(/(?<!\p{L})g\[\[y(?!\p{L})/gu, "gääy")
+    .replace(/(?<!\p{L})Kf(?!\p{L})/gu, "Kɛ")
+    .replace(/(?<!\p{L})kf(?!\p{L})/gu, "kɛ")
+    .replace(/(?<!\p{L})kŋ(?!\p{L})/gu, "kä")
+    .replace(/(?<!\p{L})k\[(?!\p{L})/gu, "kä")
+    .replace(/(?<!\p{L})bŋ(?!\p{L})/gu, "bä")
+    .replace(/(?<!\p{L})b\[(?!\p{L})/gu, "bä")
+    .replace(/(?<!\p{L})kft(?!\p{L})/gu, "kɛt")
+    .replace(/(?<!\p{L})kfnf(?!\p{L})/gu, "kɛnɛ")
+    .replace(/(?<!\p{L})Jf(?!\p{L})/gu, "Jɛ")
+    .replace(/(?<!\p{L})jf(?!\p{L})/gu, "jɛ")
+    .replace(/(?<!\p{L})fn(?!\p{L})/gu, "ɛn")
+    .replace(/(?<!\p{L})f(?!\p{L})/gu, "ɛ")
+    .replace(/(?<!\p{L})F(?!\p{L})/gu, "Ɛ")
+    .replace(/(?<!\p{L})më(?!\p{L})/gu, "mi̲")
+    .replace(/(?<!\p{L})m2(?!\p{L})/gu, "mi̲")
+    .replace(/(?<!\p{L})Ciɛtdf(?!\p{L})/gu, "Ciötdɛ")
+    .replace(/(?<!\p{L})Ci\]tdf(?!\p{L})/gu, "Ciötdɛ")
+    .replace(/(?<!\p{L})Kuŋŋrŋ(?!\p{L})/gu, "Kuäärä")
+    .replace(/(?<!\p{L})Ku\[\[r\[(?!\p{L})/gu, "Kuäärä")
+    .replace(/(?<!\p{L})duɛdŋ(?!\p{L})/gu, "duŋdä")
+    .replace(/(?<!\p{L})duvd\[(?!\p{L})/gu, "duŋdä")
+    .replace(/(?<!\p{L})p;ny(?!\p{L})/gu, "pa̲ny")
+    .replace(/(?<!\p{L})Buɔyf(?!\p{L})/gu, "Buɔyɛ")
+    .replace(/(?<!\p{L})duqqp(?!\p{L})/gu, "duɔ\u0332ɔ\u0332p")
+    .replace(/(?<!\p{L})jŋŋl(?!\p{L})/gu, "jääl")
+    .replace(/(?<!\p{L})kɔnf(?!\p{L})/gu, "kɔnɛ")
+    .replace(/(?<!\p{L})r==l(?!\p{L})/gu, "ro\u0332o\u0332l")
+    .replace(/(?<!\p{L})ŋŋn(?!\p{L})/gu, "ɣän")
+    .replace(/(?<!\p{L})cŋ(?=\s+Jɛ)(?!\p{L})/gu, "cä")
+    .replace(/(?<!\p{L})nɛv(\s+)puɔny(?!\p{L})/gu, (_, space) => `nöŋ${space}puɔny`)
+    .replace(/(?:B2 Kɔn J1k|Bë Kɔn Ja\u0332k) kɛ Ruqnwaav/gu, "Bi\u0332 Kɔn Jëk kɛ Ruɔ\u0332nwaaŋ");
+}
+
+export function correctNuerText(text, profile = "old") {
   if (typeof text !== "string" || !text) return text || "";
-  let corrected = text.normalize("NFC")
+  if (profile !== "old" && profile !== "new") {
+    throw new RangeError(`Unknown Nuer correction profile: ${profile}`);
+  }
+  if (profile === "new") {
+    const literalCorrection = additionalPdfCorrections.find(({ before }) =>
+      new RegExp(`^\\s*${whitespaceFlexiblePattern(before).source}\\s*$`, "u").test(text));
+    if (literalCorrection) return literalCorrection.after;
+  }
+  const source = profile === "new"
+    ? decodeNewPdfFontText(applyLearnedNewPdfCorrections(text))
+    : text;
+  let corrected = source.normalize("NFC")
     .replace(/\u034F/g, "")
     .replace(/(?<!\p{L})(?:In,|Inɔ)(?=$|[\s\p{P}])/gu, "Inɔ")
     .replace(/(?<!\p{L})(?:yɛk|y\]k|yɔ\u0331k)(?=$|[\s\p{P}])/gu, "yɔ\u0331k")
@@ -335,7 +665,7 @@ export function correctNuerText(text) {
     .replace(/([\p{L}\p{M}])[xX](?=$|[\s\p{P}])/gu, "$1ŋ")
     .replace(/ööf(?=$|[\s\p{P}])/giu, "ööɣ")
     .replace(/(?<!\p{L})fööŋ(?=$|[\s\p{P}])/gu, "ɣööŋ");
-  return corrected.normalize("NFC")
+  corrected = corrected.normalize("NFC")
     .replace(/(?<!\p{L})Göör(?:ɔ\u0332|v)(?=$|[\s\p{P}])/gu, "Göörɛ")
     .replace(/(?<!\p{L})Göörɛ(?=$|[\s\p{P}])/gu, "Göörɛ")
     .replace(/(?<!\p{L})Guɔ\u0332cnɛ(?=$|[\s\p{P}])/gu, "Guɛcnɛ")
@@ -562,6 +892,10 @@ export function correctNuerText(text) {
     .replace(/(?<!\p{L})Göör(?:ɔ\u0332|v|ɛ)(?=$|[\s\p{P}])/gu, "Göörɛ")
     .replace(/(?<!\p{L})(?:Gu\]k|Guɔ\u0332k|Guɛk)(?=$|[\s\p{P}])/gu, "Guɛk")
     .replace(/(?<!\p{L})(?:\u0060,a|äɔa|ɣɔa)(?=$|[\s\p{P}])/gu, "ɣɔa");
+  return profile === "new"
+    ? applyLearnedNewPdfCorrections(applyAdditionalPdfCorrections(source, corrected))
+      .replace(/\uE000/gu, "ɣ")
+    : corrected;
 }
 
 export function lastGraphemeLength(text) {

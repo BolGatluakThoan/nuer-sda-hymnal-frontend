@@ -1107,3 +1107,307 @@ test("user-reviewed hymn spellings are preserved by PDF correction preview", () 
     assert.equal(correctNuerText(corrected), expected, `re-correcting ${source}`);
   }
 });
+
+test("new PDF corrections apply only to the reviewed source passages", () => {
+  const examples = [
+    ["Yecu c[v Ben[df Thi;k", "Yecu cäŋ Benädɛ Thia̲k"],
+    ["Jfn Cf X[ Moc Dit", "Jɛn Cɛ ɣä Moc Dit"],
+    [`B2 ksn j1k kf gu;;th ruqnwaav gek[
+yi11r in busy nhial, gu;;th in b2 jiath
+lsac kffliw thuqk th2n. C[v in w;;
+cuqv thok r\\\\k Dha-ysn gu;;th in caa
+thukf lfp, k[ baa jfn thuqk teek[ xsaa.`,
+    `Bi̲ kɔn jëk kɛ gua̲a̲th ruɔ̲nwaaŋ gekä
+yiëër in buɔy nhial, gua̲a̲th in bi̲ jiath
+lɔac kɛɛliw thuɔ̲k thi̲n. Cäŋ in wa̲a̲
+cuɔ̲ŋ thok rɛ̈ɛ̈k Dha-yɔn gua̲a̲th in caa
+thukɛ lɛp, kä baa jɛn thuɔ̲k teekä ɣɔaa.`],
+    [`(Bë kɔn ja̲k kɛ runwav) (bë l;r
+malf). (Ban nyuur thok yia̲a̲r
+teekŋ) t\\thlɔaac mi̲ /caa dee luŋɛ
+kɛ lŋr. (Biŋ ɛ;c kɛ gu;th
+ruqnwaav) (bë ɛ;ckf gu;th
+ruqnwaav) (t\\thlɔaac mi̲ dëët) (bë
+kɔn ja̲k kɛ runwav) rfy r\\\\k in te̲e̲
+(guŋth vuaan)`,
+    `(Bi̲ kɔn Jëk kɛ runwaŋ) (bi̲ la̲r
+malɛ). (Ban nyuur thok yia̲a̲r
+teekä) tɛ̈thlɔaac mi̲ /caa dee luŋɛ
+kɛ lŋr. (Biŋ ɛa̲c kɛ gua̲th
+ruɔ̲nwaaŋ) (bi̲ ɛa̲ckɛ gua̲th
+ruɔ̲nwaaŋ) (tɛ̈thlɔaac mi̲ dëët) (bi̲
+kɔn Jëk kɛ runwaŋ) rɛy rɛ̈ɛ̈k in te̲e̲
+(guŋth ŋuaan)`],
+    [`(B2 ksn j1k kf runwav) (b2 l;r
+malf). (Ban nyuur thok yi11r
+teek[) t\\thlsaac m2 /caa dee lu[v
+kf l[r. (Bi[ v;c kf gu;th
+ruqnwaav) (b2 v;ckf gu;th
+ruqnwaav) (t\\thlsaac m2 d22t) (b2
+ksn j1k kf runwav) rfy r\\\\k in t33
+(gu[th vuaan)`,
+    `(Bi̲ kɔn Jëk kɛ runwaŋ) (bi̲ la̲r
+malɛ). (Ban nyuur thok yiëër
+teekä) tɛ̈thlɔaac mi̲ /caa dee luäŋ
+kɛ lär. (Biä ŋa̲c kɛ gua̲th
+ruɔ̲nwaaŋ) (bi̲ ŋa̲ckɛ gua̲th
+ruɔ̲nwaaŋ) (tɛ̈thlɔaac mi̲ di̲i̲t) (bi̲
+kɔn Jëk kɛ runwaŋ) rɛy rɛ̈ɛ̈k in te̲e̲
+(guäth ŋuaan)`],
+    [`Ban j1k th2n n2kf runwav, kf l[r
+tfthk[ lsaac, k[ b2 ksn nyuur thok
+yi11r teek[ tfth lsac m2 /caa dee
+lu[v kf l[r. Bi[ v;c th2n n2kf
+runwav baa t\\thlsaac m2 d22t, (b2
+ksn
+j1k
+th2n)
+kf
+gu;;th
+ruqnwaav, rfy r\\\\k in t33 (gu[th
+vuaan.)`,
+    `Ban jëk thi̲n ni̲kɛ runwaŋ, kɛ lär
+tɛthkä lɔaac, kä bi̲ kɔn nyuur thok
+yiëër teekä tɛth lɔac mi̲ /caa dee
+luäŋ kɛ lär. Biä ŋa̲c thi̲n ni̲kɛ
+runwaŋ baa tɛ̈thlɔaac mi̲ di̲i̲t, (bi̲
+kɔn
+jëk
+thi̲n)
+kɛ
+gua̲a̲th
+ruɔ̲nwaaŋ, rɛy rɛ̈ɛ̈k in te̲e̲ (guäth
+ŋuaan.)`],
+    [`Cf x;;ck[ diaal k;n a we n2 k[ c[v
+in busy, Jfn cf x[ moc dit; f dit m2
+g[[y naath. F dit m2 g[[y naath fn
+min b[ kft k[ b2 t\\th lsac kiet
+rfyd[, Jfn cf x[ moc dit; f dit m2
+g[[y naath.`,
+    `Cɛ ɣa̲a̲ckä diaal ka̲n a we ni̲ kä cäŋ
+in buɔy, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath. Ɛ dit mi̲ gääy naath ɛn
+min bä kɛt kä bi̲ tɛ̈th lɔac kiet
+rɛydä, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`],
+    [`(Jfn cf x[ moc dit) (b[ kiet kf jf)
+(Jfn cf x[ lony) (k[ duer kfnf diw)
+(Liakf Ci]tdf) (fn Ku[[r[) (kf dit
+m2 g[[y naath) (f duvd[ p;ny.)`,
+    `(Jɛn cɛ ɣä moc dit) (bä kiet kɛ jɛ)
+(Jɛn cɛ ɣä lony) (kä duer kɛnɛ diw)
+(Liakɛ Ciötdɛ) (ɛn Kuäärä) (kɛ dit
+mi̲ gääy naath) (ɛ duŋdä pa̲ny.)`],
+    [`Kf ŋɛɛ caa ŋŋ kŋn /cŋn bë lf lëw /cë
+kɔn bëlf dŋk piny, Jfn cf ŋŋ moc
+dit; f dit më gŋŋy naath. Kfn nën
+tqtq rfy muqqn in gɔaa bë kɔn kft në
+diit, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath.`,
+    `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̲tɔ̲ rɛy muɔ̲ɔ̲n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`],
+    [`L;t Kusth votdf d2t, g==rf v11r t2
+vuan, kf x]] nfy tin t33 th2n t[[mf
+kuiykf, palnf kf x]] dee Kuoth
+v11r kak[ rep, fn Yecu c2 c[v
+Ben[df cop.`,
+    `La̲t Kuɔth ŋotdɛ di̲t, go̲o̲rɛ ŋëër ti̲
+ŋuan, kɛ ɣöö nɛy tin te̲e̲ thi̲n täämɛ
+kuiykɛ, palnɛ kɛ ɣöö dee Kuoth
+ŋëër kakä rep, ɛn Yecu ci̲ cäŋ
+Benädɛ cop.`],
+    [`Yecu bf ben; bf luny jsk f nysk
+fn Yecu, Jfn bf dhil ben. (Bf
+puqth ben n]]v nfy tin cif v[th,
+nfy tin c2 Jf v[th a gsaa.)`,
+    `Yecu bɛ ben; bɛ luny jɔk ɛ nyɔk
+ɛn Yecu, Jɛn bɛ dhil ben. (Bɛ
+puɔ̲th ben nööŋ nɛy tin ciɛ ŋäth,
+nɛy tin ci̲ Jɛ ŋäth a gɔaa.)`],
+    [`Cf thi;k b2 w[v nath diaal f
+nfn, bf puqthdf n]v nfy tin c2
+Jf l[t2k[ a gsaa.`,
+    `Cɛ thia̲k bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̲thdɛ nöŋ nɛy tin ci̲
+Jɛ läti̲kä a gɔaa.`],
+    [`F nysk, b2 w[v nath diaal f
+nfn, bf puqthdf n]v nfy tin c2
+Jf v[th a gsaa tin c2 Jf l[t2k[.`,
+    `Ɛ nyɔk, bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̲thdɛ nöŋ nɛy tin ci̲
+Jɛ ŋäth a gɔaa tin ci̲ Jɛ läti̲kä.`],
+    [`Fn t[[mf t22 rfy Kusth, k[ 2 ruun b2
+jiffn ksr Kusth b2 we k[ ji[[k. here
+bendf fn Yecu bf j2 jek win2th? Fn
+Yecu c2 c[v Ben[df thi;k.`,
+    `Ɛn täämɛ ti̲i̲ rɛy Kuɔth, kä i̲ ruun bi̲
+jiɛɛn kɔr Kuɔth bi̲ we kä jiääk.
+bendɛ ɛn Yecu bɛ ji̲ jek wini̲th? Ɛn
+Yecu ci̲ cäŋ Benädɛ thia̲k.`],
+    [`A laik t33 kf Kuoth kf c[v fmf, b2
+x[n a l[[t Kusth m2 duvdf p;ny.
+/C[n b2 we k[ xswm[n2 pek teek[.
+Fn Yecu c2 c[v Ben[df cop.`,
+    `A liak te̲e̲ kɛ Kuoth kɛ cäŋ ɛmɛ, bi̲
+ɣän a läät Kuɔth mi̲ duŋdɛ pa̲ny.
+/Cän bi̲ we kä ɣɔwmäni̲ pek teekä.
+Ɛn Yecu ci̲ cäŋ Benädɛ cop.`],
+  ];
+
+  for (const [source, expected] of examples) {
+    const corrected = correctNuerText(source, "new");
+    assert.equal(corrected, expected, source);
+    assert.equal(correctNuerText(corrected, "new"), expected, `re-correcting ${source}`);
+  }
+  const previousPreviewExamples = [
+    ["Yecu cŋɛ Benŋdf Thi;k", "Yecu cäŋ Benädɛ Thia̲k"],
+    [`Cf x;;ckŋ diaal k;n a we në kŋ cŋɛ
+in buɔy, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath. F dit më gŋŋy naath fn
+min bŋ kft kŋ bë t\\th lɔac kiet
+rfydŋ, Jfn cf ŋŋ moc dit; f dit më
+gŋŋy naath.`,
+    `Cɛ ɣa̲a̲ckä diaal ka̲n a we ni̲ kä cäŋ
+in buɔy, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath. Ɛ dit mi̲ gääy naath ɛn
+min bä kɛt kä bi̲ tɛ̈th lɔac kiet
+rɛydä, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`],
+    [`(Jfn cf ŋŋ moc dit) (bŋ kiet kf jf)
+(Jfn cf ŋŋ lony) (kŋ duer kfnf diw)
+(Liakf Ciɛtdf) (fn Kuŋŋrŋ) (kf dit
+më gŋŋy naath) (f duɛdŋ p;ny.)`,
+    `(Jɛn cɛ ɣä moc dit) (bä kiet kɛ jɛ)
+(Jɛn cɛ ɣä lony) (kä duer kɛnɛ diw)
+(Liakɛ Ciötdɛ) (ɛn Kuäärä) (kɛ dit
+mi̲ gääy naath) (ɛ duŋdä pa̲ny.)`],
+    [`Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̱tɔ̱ rɛy muɔ̱ɔ̱n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`,
+    `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̲tɔ̲ rɛy muɔ̲ɔ̲n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`],
+    [`L;t Kuɔth votdf dët, g==rf ɛa̲a̲r të
+vuan, kf ŋɛɛ nfy tin te̲e̲ thën tŋŋmf
+kuiykf, palnf kf ŋɛɛ dee Kuoth
+ɛa̲a̲r kakŋ rep, fn Yecu cë cŋɛ
+Benŋdf cop.`,
+    `La̲t Kuɔth ŋotdɛ di̲t, go̲o̲rɛ ŋa̲a̲r ti̲
+ŋuan, kɛ ɣöö nɛy tin te̲e̲ thi̲n täämɛ
+kuiykɛ, palnɛ kɛ ɣöö dee Kuoth
+ŋëër kakä rep, ɛn Yecu ci̲ cäŋ
+Benädɛ cop.`],
+    [`Yecu bf ben; bf luny jɔk f nyɔk
+fn Yecu, Jfn bf dhil ben. (Bf
+puqth ben nɛɛv nfy tin cif ɛŋth,
+nfy tin cë Jf ɛŋth a gɔaa.)`,
+    `Yecu bɛ ben; bɛ luny jɔk ɛ nyɔk
+ɛn Yecu, Jɛn bɛ dhil ben. (Bɛ
+puɔ̱th ben nööŋ nɛy tin ciɛ ŋäth,
+nɛy tin ci̲ Jɛ ŋäth a gɔaa.)`],
+    [`Cf thi;k bë wŋɛ nath diaal f
+nfn, bf puqthdf nɛv nfy tin cë
+Jf lŋtëkŋ a gɔaa.`,
+    `Cɛ thia̲k bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̱thdɛ nɛŋ nɛy tin ci̲
+Jɛ läti̲kä a gɔaa.`],
+    [`F nyɔk, bë wŋɛ nath diaal f
+nfn, bf puqthdf nɛv nfy tin cë
+Jf ɛŋth a gɔaa tin cë Jf lŋtëkŋ.`,
+    `Ɛ nyɔk, bi̲ wäŋ nath diaal ɛ
+nɛn, bɛ puɔ̱thdɛ nöŋ nɛy tin ci̲
+Jɛ ŋäth a gɔaa tin ci̲ Jɛ läti̲kä.`],
+    [`Fn tŋŋmf tëë rfy Kuɔth, kŋ 2 ruun bë
+jiffn kɔr Kuɔth bë we kŋ jiŋŋk. here
+bendf fn Yecu bf jë jek winëth? Fn
+Yecu cë cŋɛ Benŋdf thi;k.`,
+    `Ɛn täämɛ ti̲i̲ rɛy Kuɔth, kä i̲ ruun bi̲
+jiɛɛn kɔr Kuɔth bi̲ we kä jiääk.
+bendɛ ɛn Yecu bɛ ji̲ jek wini̲th? Ɛn
+Yecu ci̲ cäŋ Benädɛ thia̲k.`],
+    [`A laik te̲e̲ kf Kuoth kf cŋɛ fmf, bë
+ŋŋn a lŋŋt Kuɔth më duɛdf p;ny.
+/Cŋn bë we kŋ ŋɔwmŋnë pek teekŋ.
+Fn Yecu cë cŋɛ Benŋdf cop.`,
+    `A liak te̲e̲ kɛ Kuoth kɛ cäŋ ɛmɛ, bi̲
+ɣän a läät Kuɔth mi̲ duŋdɛ pa̲ny.
+/Cän bi̲ we kä ɣɔwmäni̲ pek teekä.
+Ɛn Yecu ci̲ cäŋ Benädɛ cop.`],
+    ["Jfn Cf ŋŋ Moc Dit", "Jɛn Cɛ ɣä Moc Dit"],
+  ];
+  for (const [source, expected] of previousPreviewExamples) {
+    assert.equal(correctNuerText(source, "new"), expected, source);
+  }
+  assert.equal(correctNuerText("Jfn Cf X[ Moc Dit"), "Jfn Cf ŋŋ Moc Dit");
+  assert.equal(correctNuerText("Jfn Cf X[ Moc Dit", "new"), "Jɛn Cɛ ɣä Moc Dit");
+  assert.equal(correctNuerText("Jfn cf ŋŋ moc dit; f dit më gŋŋy naath. F dit më gŋŋy naath fn min bŋ kft", "new"),
+    "Jɛn cɛ ɣä moc dit; ɛ dit mi̲ gääy naath. Ɛ dit mi̲ gääy naath ɛn min bä kɛt");
+  assert.equal(correctNuerText("Jfn cf ŋŋ moc dit; f dit më gŋŋy naath.", "old"),
+    "Jfn cf ŋŋ moc dit; f dit më gŋŋy naath.");
+  const unsampledVerse = `Buɔyf fn duqqp in jŋŋl kɔnf kf
+wedan r==l nhial, Jfn cf ŋŋ moc
+dit; f dit më gŋŋy naath. F dit më
+gŋŋy naath fn min bŋ kft ŋŋn cŋ Jf
+nɛv puɔny, Jfn cf ŋŋ moc dit; f dit
+më gŋŋy naath.`;
+  const newProfilePreview = correctNuerText(unsampledVerse, "new");
+  assert.equal(newProfilePreview, `Buɔyɛ ɛn duɔ̲ɔ̲p in jääl kɔnɛ kɛ
+wedan ro̲o̲l nhial, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Ɛ dit mi̲
+gääy naath ɛn min bä kɛt ɣän cä Jɛ
+nöŋ puɔny, Jɛn cɛ ɣä moc dit; ɛ dit
+mi̲ gääy naath.`);
+  assert.equal(correctNuerText(newProfilePreview, "new"), newProfilePreview);
+  assert.match(correctNuerText(unsampledVerse, "old"), /Jfn cf ŋŋ moc/u);
+  assert.equal(correctNuerText("Yecu c[v Ben[df"), "Yecu cŋɛ Benŋdf");
+
+  const rawPdfVerse = `Busyf fn duqqp in j[[l ksnf kf
+wedan r==l nhial, Jfn cf x[ moc
+dit; f dit m2 g[[y naath. F dit m2
+g[[y naath fn min b[ kft x[n c[ Jf
+n]v pusny, Jfn cf x[ moc dit; f dit
+m2 g[[y naath.`;
+  const correctedPdfVerse = `Buɔyɛ ɛn duɔ̲ɔ̲p in jääl kɔnɛ kɛ
+wedan ro̲o̲l nhial, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Ɛ dit mi̲
+gääy naath ɛn min bä kɛt ɣän cä Jɛ
+nöŋ puɔny, Jɛn cɛ ɣä moc dit; ɛ dit
+mi̲ gääy naath.`;
+  assert.equal(correctNuerText(rawPdfVerse, "new"), correctedPdfVerse);
+  assert.notEqual(correctNuerText(rawPdfVerse, "old"), correctedPdfVerse);
+
+  const rawPdfStanza = `Kf x]] caa x[ k[n /c[n b2 lf l2w /c2
+ksn b2lf d[k piny, Jfn cf x[ moc
+dit; f dit m2 g[[y naath. Kfn n2n
+tqtq rfy muqqn in gsaa b2 ksn kft n2
+diit, Jfn cf x[ moc dit; f dit m2
+g[[y naath.`;
+  assert.equal(correctNuerText(rawPdfStanza, "new"), `Kɛ ɣöö caa ɣä kän /cän bi̲ lɛ li̲w /ci̲
+kɔn bi̲lɛ däk piny, Jɛn cɛ ɣä moc
+dit; ɛ dit mi̲ gääy naath. Kɛn ni̲n
+tɔ̲tɔ̲ rɛy muɔ̲ɔ̲n in gɔaa bi̲ kɔn kɛt ni̲
+diit, Jɛn cɛ ɣä moc dit; ɛ dit mi̲
+gääy naath.`);
+
+  const encodedGlyphs = "Jfn cf x[ 2 s 1 f q v k;n [ \\ o X =";
+  assert.equal(correctNuerText(encodedGlyphs, "new"),
+    "Jɛn cɛ ɣä i̲ ɔ ë ɛ ɔ̲ ŋ ka̲n ä ɛ̈ ö ɣ o̲");
+  assert.equal(correctNuerText("2 s 1 f q v k;n [ \\ o X =", "new"),
+    "i̲ ɔ ë ɛ ɔ̲ ŋ ka̲n ä ɛ̈ ö ɣ o̲");
+  assert.equal(correctNuerText("B2 Kɔn J1k kɛ Ruqnwaav", "new"),
+    "Bi̲ Kɔn Jëk kɛ Ruɔ̲nwaaŋ");
+  assert.equal(correctNuerText("Bë Kɔn Ja̲k kɛ Ruqnwaav", "new"),
+    "Bi̲ Kɔn Jëk kɛ Ruɔ̲nwaaŋ");
+  assert.equal(correctNuerText("Bë Kɔn Ja̲k kɛ Ruqnwaav", "old"),
+    "Bë Kɔn Ja̲k kɛ Ruqnwaav");
+});
