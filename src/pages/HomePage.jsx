@@ -12,6 +12,7 @@ import { usePublicText } from "../lib/publicText";
 
 let lastKnownHeroBackground = "";
 let lastLoadedHeroBackground = "";
+let lastKnownHomepageConfig = null;
 const HERO_BACKGROUND_INTERVAL_MS = 6000;
 
 export function HomePage() {
@@ -30,7 +31,8 @@ export function HomePage() {
   const [loadedBackground, setLoadedBackground] = useState(lastLoadedHeroBackground);
   const [params] = useSearchParams();
   const category = params.get("category") || "";
-  const homepage = config.data?.homepage || {};
+  const homepageConfig = config.data || lastKnownHomepageConfig;
+  const homepage = homepageConfig?.homepage || {};
   const backgroundMode = homepage.bannerBackgroundMode === "slideshow" ? "slideshow" : "static";
   const backgroundBanners = useMemo(() => banners.data.filter((banner) => banner.imageUrl), [banners.data]);
   const currentBackgroundIndex = backgroundBanners.length ? backgroundSlideIndex % backgroundBanners.length : 0;
@@ -51,6 +53,9 @@ export function HomePage() {
     }, HERO_BACKGROUND_INTERVAL_MS);
     return () => window.clearInterval(intervalId);
   }, [backgroundMode, backgroundBanners.length]);
+  useEffect(() => {
+    if (config.data) lastKnownHomepageConfig = config.data;
+  }, [config.data]);
   useEffect(() => {
     if (backgroundDataLoading) return;
     lastKnownHeroBackground = latestHeroBackground;
@@ -105,6 +110,10 @@ export function HomePage() {
       <div className="hymn-list">{items.slice(0, 8).map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div>
     </section>
   );
+
+  if (config.loading && !homepageConfig) {
+    return <div className="home-page"><Status loading /></div>;
+  }
 
   return (
     <div className="home-page">

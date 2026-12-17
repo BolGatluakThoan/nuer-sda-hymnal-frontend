@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ListMusic, Plus, Trash2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { HymnCard } from "../components/HymnCard";
+import { NuerTextControl } from "../components/NuerTextControl";
 import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
 import { createPlaylist, deletePlaylist, updatePlaylist } from "../lib/preferences";
@@ -26,7 +27,7 @@ export function PlaylistsPage() {
     <div className="page-container narrow-container">
       <div className="page-title"><span className="eyebrow">{t("collection.eyebrow")}</span><h1>{t("playlist.title")}</h1><p>{t("playlist.description")}</p></div>
       {config?.featureToggles?.playlistsEnabled === false ? <div className="empty-state"><p>{t("playlist.disabled")}</p></div> : <>
-      <form className="create-playlist-form" onSubmit={submit}><input id="new-playlist-name" name="name" autoComplete="off" value={name} onChange={(event) => setName(event.target.value)} placeholder={t("playlist.namePlaceholder")} aria-label={t("playlist.nameAria")} maxLength={100} /><button className="primary-button"><Plus size={18} />{t("playlist.create")}</button></form>
+      <form className="create-playlist-form" onSubmit={submit}><NuerTextControl id="new-playlist-name" name="name" autoComplete="off" value={name} onChange={setName} placeholder={t("playlist.namePlaceholder")} aria-label={t("playlist.nameAria")} maxLength={100} /><button className="primary-button"><Plus size={18} />{t("playlist.create")}</button></form>
       {error && <p className="inline-error" role="alert">{error}</p>}
       {preferences.playlists.length ? <div className="playlist-grid">{preferences.playlists.map((playlist) => <article className="playlist-card" key={playlist.id}><Link to={`/playlists/${playlist.id}`}><span className="playlist-icon"><ListMusic /></span><strong>{playlist.name}</strong><small>{t("playlist.count", { count: playlist.hymnNumbers.length })}</small></Link><button className="icon-button danger-icon" aria-label={t("playlist.deleteAria", { name: playlist.name })} onClick={() => { if (window.confirm(t("playlist.deleteConfirm", { name: playlist.name }))) deletePlaylist(playlist.id); }}><Trash2 size={17} /></button></article>)}</div> : <div className="empty-state"><ListMusic size={36} /><p>{t("playlist.empty")}</p></div>}
       </>}

@@ -322,6 +322,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .projection-link { justify-content: center; padding: 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .create-playlist-form { display: flex; gap: 9px; margin-bottom: 23px; }
 .create-playlist-form input { flex: 1; min-width: 0; padding: 12px 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.create-playlist-form > .nuer-text-control { flex: 1; min-width: 0; }
+.create-playlist-form > .nuer-text-control > input { width: 100%; }
+.create-playlist-form:has(.nuer-keyboard) { align-items: flex-start; }
 .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 43px; padding: 10px 16px; color: white; background: var(--primary-strong); border: 0; border-radius: 10px; font-weight: 700; font-size: 13px; }
 .primary-button:hover { filter: brightness(1.12); }
 .playlist-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 12px; }

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PublicLayout } from "./components/PublicLayout";
 import { HomePage } from "./pages/HomePage";
 import { SearchPage } from "./pages/SearchPage";
@@ -13,16 +13,13 @@ import { WorshipPage, ProjectionPage } from "./pages/WorshipPage";
 import { AdminApp } from "./pages/AdminApp";
 import { usePublicData } from "./hooks/usePublicData";
 import { useEffect } from "react";
-import { usePreferences } from "./hooks/usePreferences";
-import { shouldShowWelcome } from "./lib/welcome";
+import { shouldShowWelcome, welcomeSeenKey } from "./lib/welcome";
 
 function HomeGate() {
   const { data: config, loading } = usePublicData("/config", "config", null);
-  const preferences = usePreferences();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!loading && shouldShowWelcome(config)) navigate("/welcome", { replace: true });
-  }, [config, loading, navigate]);
+  const welcomeSeen = window.sessionStorage.getItem(welcomeSeenKey) === "true";
+  if (loading && !welcomeSeen) return <WelcomePage />;
+  if (shouldShowWelcome(config)) return <Navigate to="/welcome" replace />;
   return <HomePage />;
 }
 

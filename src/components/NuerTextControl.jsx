@@ -30,12 +30,20 @@ export function NuerTextControl({ value, onChange, multiline = false, ...props }
       element?.setSelectionRange(position, position);
     });
   };
+  const toggleKeyboard = () => {
+    ref.current?.blur();
+    setKeyboard((shown) => !shown);
+  };
+  const closeKeyboard = () => {
+    ref.current?.blur();
+    setKeyboard(false);
+  };
   const Field = multiline ? "textarea" : "input";
   return (
     <div className="nuer-text-control">
-      <Field ref={ref} value={value} onChange={(event) => onChange(event.target.value)} {...props} />
-      <button className="nuer-control-toggle" type="button" aria-label={t("search.keyboard")} onClick={() => setKeyboard((shown) => !shown)}>Ɛ̈</button>
-      {keyboard && <NuerKeyboard onInsert={insert} onBackspace={backspace} onSpace={() => insert(" ")} onClose={() => setKeyboard(false)} />}
+      <Field ref={ref} value={value} onChange={(event) => onChange(event.target.value)} {...props} inputMode={keyboard ? "none" : props.inputMode} />
+      <button className="nuer-control-toggle" type="button" aria-label={t("search.keyboard")} aria-expanded={keyboard} onClick={toggleKeyboard}>Ɛ̈</button>
+      {keyboard && <NuerKeyboard onInsert={insert} onBackspace={backspace} onSpace={() => insert(" ")} onClose={closeKeyboard} />}
     </div>
   );
 }

@@ -7,7 +7,7 @@
     "build": "vite build",
     "test": "node --test",
     "preview": "vite preview --host 0.0.0.0",
-    "android:apk": "npm run build && cap sync android && npm run export:android-hymns --prefix ../server && cd android && gradlew.bat assembleDebug",
+    "android:apk": "npm run build && cap sync android && npm run export:android-hymns --prefix ../server && npm run export:android-public-assets --prefix ../server && cd android && gradlew.bat assembleDebug",
     "android:open": "cap open android"
   },
   "dependencies": {

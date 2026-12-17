@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
+import { readBundledPublicData } from "../lib/bundledPublicData";
 import { syncHymns } from "../lib/hymnSync";
 import { usePublicText } from "../lib/publicText";
 import { onPublicDataRefresh } from "../lib/publicDataRefresh";
@@ -63,6 +64,10 @@ export function usePublicData(path, key, initialValue) {
     let cached = null;
     try {
       cached = await readCachedData(path);
+      if (cached === null) {
+        cached = await readBundledPublicData(path, key);
+        if (cached !== null) await cacheWrite(path, cached);
+      }
       if (cached !== null) {
         updateData(cached);
         setLoading(false);
