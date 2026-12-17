@@ -353,16 +353,16 @@ function HymnEditor({ hymn, onCancel, onSaved }) {
     setCorrectionPreview(null);
     setDraft((old) => ({ ...old, sections: old.sections.map((section, i) => i === index ? { ...section, content: { ...section.content, plainText: text } } : section) }));
   };
-  const correctLetters = () => {
+  const correctLetters = (profile) => {
     const corrected = {
       ...draft,
-      title: correctNuerText(draft.title || ""),
-      subtitle: correctNuerText(draft.subtitle || ""),
-      composer: correctNuerText(draft.composer || ""),
-      category: correctNuerText(draft.category || ""),
-      tags: Array.isArray(draft.tags) ? draft.tags.map(correctNuerText) : typeof draft.tags === "string" ? draft.tags.split(",").map((tag) => correctNuerText(tag.trim())).filter(Boolean) : draft.tags,
+      title: correctNuerText(draft.title || "", profile),
+      subtitle: correctNuerText(draft.subtitle || "", profile),
+      composer: correctNuerText(draft.composer || "", profile),
+      category: correctNuerText(draft.category || "", profile),
+      tags: Array.isArray(draft.tags) ? draft.tags.map((tag) => correctNuerText(tag, profile)) : typeof draft.tags === "string" ? draft.tags.split(",").map((tag) => correctNuerText(tag.trim(), profile)).filter(Boolean) : draft.tags,
       sections: draft.sections.map((section) => {
-        const plainText = correctNuerText(section.content?.plainText || "");
+        const plainText = correctNuerText(section.content?.plainText || "", profile);
         const html = `<p>${plainText.split(/\r?\n/).map((line) => line
           .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"))
           .join("<br>")}</p>`;
@@ -381,7 +381,7 @@ function HymnEditor({ hymn, onCancel, onSaved }) {
         return before === after ? [] : [[`Section ${index + 1}`, before, after]];
       }),
     ].filter(([, before, after]) => before !== after);
-    setCorrectionPreview({ draft: corrected, changes });
+    setCorrectionPreview({ profile, draft: corrected, changes });
     setError("");
   };
   const applyCorrections = () => {
@@ -445,9 +445,9 @@ function HymnEditor({ hymn, onCancel, onSaved }) {
     finally { setBusy(false); }
   };
   return <div className="admin-panel admin-editor">
-    <div className="admin-panel-heading"><h2>{hymn._id ? `Edit hymn ${hymn.songNumber}` : "Add hymn"}</h2><div className="row-actions">{correctionUndo && <button type="button" className="admin-quiet-button" onClick={() => { setDraft(correctionUndo); setCorrectionUndo(null); }}>Undo corrections</button>}<button type="button" className="admin-quiet-button" onClick={correctLetters}>Preview Nuer corrections</button><button type="button" className="admin-quiet-button" onClick={onCancel}>← Back to Hymns</button></div></div>
+    <div className="admin-panel-heading"><h2>{hymn._id ? `Edit hymn ${hymn.songNumber}` : "Add hymn"}</h2><div className="row-actions">{correctionUndo && <button type="button" className="admin-quiet-button" onClick={() => { setDraft(correctionUndo); setCorrectionUndo(null); }}>Undo corrections</button>}<button type="button" className="admin-quiet-button" onClick={() => correctLetters("old")}>Preview old PDF corrections</button><button type="button" className="admin-quiet-button" onClick={() => correctLetters("new")}>Preview new PDF corrections</button><button type="button" className="admin-quiet-button" onClick={onCancel}>← Back to Hymns</button></div></div>
     {correctionPreview && <div className="admin-correction-preview" role="region" aria-label="Nuer correction preview">
-      <div className="admin-panel-heading"><div><h2>Review proposed corrections</h2><p>Recognized PDF glyphs are corrected using nearby letters; uncertain symbols are left unchanged. Review the changes before applying them. Nothing is saved until you choose Save hymn.</p></div></div>
+      <div className="admin-panel-heading"><div><h2>Review proposed {correctionPreview.profile} PDF corrections</h2><p>Recognized PDF glyphs are corrected using nearby letters; uncertain symbols are left unchanged. Review the changes before applying them. Nothing is saved until you choose Save hymn.</p></div></div>
       {correctionPreview.changes.length ? <div className="admin-correction-changes">{correctionPreview.changes.map(([label, before, after]) => <div className="admin-correction-change" key={label}>
         <strong>{label}</strong><div className="admin-correction-values"><div><small>Before</small><pre>{before}</pre></div><div><small>After</small><pre>{after}</pre></div></div>
       </div>)}</div> : <p className="admin-correction-empty">No known corrections found.</p>}
