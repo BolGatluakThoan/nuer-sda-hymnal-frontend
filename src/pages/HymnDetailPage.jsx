@@ -8,6 +8,7 @@ import { usePreferences } from "../hooks/usePreferences";
 import { getPreferences, recordOpened, toggleBookmark, toggleFavorite, updatePlaylist } from "../lib/preferences";
 import { downloadAudio, getAudioDownload, removeAudioDownload } from "../lib/mediaDownloads";
 import { usePublicText } from "../lib/publicText";
+import { appConfig } from "../lib/liveConfig";
 
 export function HymnDetailPage() {
   const t = usePublicText();
@@ -25,7 +26,7 @@ export function HymnDetailPage() {
   const hymn = hymns.find((item) => item.songNumber === number);
   const sorted = useMemo(() => [...hymns].sort((a, b) => a.songNumber - b.songNumber), [hymns]);
   const currentIndex = sorted.findIndex((item) => item.songNumber === number);
-  const config = usePublicData("/config", "config", null).data;
+  const config = usePublicData("/config", "config", appConfig).data;
 
   useEffect(() => { if (hymn) recordOpened(hymn.songNumber); }, [hymn?.songNumber]);
   useEffect(() => {

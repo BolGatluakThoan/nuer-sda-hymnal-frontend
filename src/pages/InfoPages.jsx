@@ -1,13 +1,14 @@
 import { Mail, MapPin, Phone, Globe } from "lucide-react";
 import { usePublicData } from "../hooks/usePublicData";
 import { Status } from "../components/Status";
+import { appConfig } from "../lib/liveConfig";
 
 function InfoPageStatus({ loading, error }) {
   return <Status loading={loading} error={error} />;
 }
 
 export function AboutPage() {
-  const { data: config, loading, error } = usePublicData("/config", "config", null);
+  const { data: config, loading, error } = usePublicData("/config", "config", appConfig);
   const about = config?.aboutPage || {};
   return (
     <div className="page-container narrow-container">
@@ -29,7 +30,7 @@ function getWebsiteHref(value) {
 }
 
 export function ContactPage() {
-  const { data: config, loading, error } = usePublicData("/config", "config", null);
+  const { data: config, loading, error } = usePublicData("/config", "config", appConfig);
   const contact = config?.contactPage || {};
   const phoneHref = (contact.phone || "").replace(/[^\d+]/g, "");
   const websiteHref = getWebsiteHref(contact.website);

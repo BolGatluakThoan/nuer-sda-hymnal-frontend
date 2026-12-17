@@ -7,11 +7,12 @@ import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
 import { createPlaylist, deletePlaylist, updatePlaylist } from "../lib/preferences";
 import { usePublicText } from "../lib/publicText";
+import { appConfig } from "../lib/liveConfig";
 
 export function PlaylistsPage() {
   const t = usePublicText();
   const preferences = usePreferences();
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const submit = (event) => {
@@ -40,7 +41,7 @@ export function PlaylistDetailPage() {
   const { playlistId } = useParams();
   const preferences = usePreferences();
   const { data: hymns } = usePublicData("/hymns", "hymns", []);
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const playlist = preferences.playlists.find((item) => item.id === playlistId);
   const playlistHymns = useMemo(() => {
     if (!playlist) return [];

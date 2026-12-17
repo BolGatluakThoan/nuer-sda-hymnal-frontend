@@ -203,9 +203,9 @@ export const PUBLIC_TEXT_FIELDS = [
   ["lyrics", "lyrics.verse", "Verse lyric heading", "Verse {{number}}"],
 ];
 
-export const PUBLIC_TEXT_DEFAULTS = Object.fromEntries(
-  PUBLIC_TEXT_FIELDS.map(([, key, , defaultValue]) => [key, defaultValue]),
-);
+export const PUBLIC_TEXT_DEFAULTS = {
+  ...Object.fromEntries(PUBLIC_TEXT_FIELDS.map(([, key, , defaultValue]) => [key, defaultValue])),
+};
 
 export function getPublicText(translations, key, values) {
   const translated = translations?.[key];

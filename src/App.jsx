@@ -14,9 +14,10 @@ import { AdminApp } from "./pages/AdminApp";
 import { usePublicData } from "./hooks/usePublicData";
 import { useEffect } from "react";
 import { shouldShowWelcome, welcomeSeenKey } from "./lib/welcome";
+import { appConfig } from "./lib/liveConfig";
 
 function HomeGate() {
-  const { data: config, loading } = usePublicData("/config", "config", null);
+  const { data: config, loading } = usePublicData("/config", "config", appConfig);
   const welcomeSeen = window.sessionStorage.getItem(welcomeSeenKey) === "true";
   if (loading && !welcomeSeen) return <WelcomePage />;
   if (shouldShowWelcome(config)) return <Navigate to="/welcome" replace />;

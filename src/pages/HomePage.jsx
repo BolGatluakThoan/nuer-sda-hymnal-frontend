@@ -9,6 +9,7 @@ import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
 import { getPreferences, MAX_RECENTLY_OPENED_HYMNS } from "../lib/preferences";
 import { usePublicText } from "../lib/publicText";
+import { appConfig, banners as liveBanners, announcements as liveAnnouncements } from "../lib/liveConfig";
 
 let lastKnownHeroBackground = "";
 let lastLoadedHeroBackground = "";
@@ -18,16 +19,15 @@ const HERO_BACKGROUND_INTERVAL_MS = 6000;
 export function HomePage() {
   const t = usePublicText();
   const hymns = usePublicData("/hymns", "hymns", []);
-  const config = usePublicData("/config", "config", null);
-  const banners = usePublicData("/banners", "banners", []);
-  const announcements = usePublicData("/announcements", "announcements", []);
+  const config = usePublicData("/config", "config", appConfig);
+  const banners = usePublicData("/banners", "banners", liveBanners);
+  const announcements = usePublicData("/announcements", "announcements", liveAnnouncements);
   const preferences = usePreferences();
   const [query, setQuery] = useState("");
   const [number, setNumber] = useState("");
   const [backgroundSlideIndex, setBackgroundSlideIndex] = useState(0);
   const navigate = useNavigate();
   const numberInputRef = useRef(null);
-  const [cachedHeroBackground, setCachedHeroBackground] = useState(lastKnownHeroBackground);
   const [loadedBackground, setLoadedBackground] = useState(lastLoadedHeroBackground);
   const [params] = useSearchParams();
   const category = params.get("category") || "";
@@ -42,7 +42,7 @@ export function HomePage() {
   const bannerBackgroundImage = backgroundBanner?.imageUrl || "";
   const latestHeroBackground = bannerBackgroundImage;
   const backgroundDataLoading = config.loading || banners.loading;
-  const heroBackgroundImage = latestHeroBackground || (backgroundDataLoading ? cachedHeroBackground : "");
+  const heroBackgroundImage = latestHeroBackground;
   useEffect(() => {
     if (backgroundMode !== "slideshow" || backgroundBanners.length < 2) {
       setBackgroundSlideIndex(0);
@@ -56,15 +56,6 @@ export function HomePage() {
   useEffect(() => {
     if (config.data) lastKnownHomepageConfig = config.data;
   }, [config.data]);
-  useEffect(() => {
-    if (backgroundDataLoading) return;
-    lastKnownHeroBackground = latestHeroBackground;
-    setCachedHeroBackground(latestHeroBackground);
-    if (lastLoadedHeroBackground && lastLoadedHeroBackground !== latestHeroBackground) {
-      lastLoadedHeroBackground = "";
-      setLoadedBackground("");
-    }
-  }, [backgroundDataLoading, latestHeroBackground]);
   const backgroundPending = !heroBackgroundImage && backgroundDataLoading;
   const visibleBanners = backgroundMode === "slideshow"
     ? banners.data.filter((banner) => banner.title?.trim() || banner.description?.trim())

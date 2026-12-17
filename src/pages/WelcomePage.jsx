@@ -5,11 +5,15 @@ import { usePreferences } from "../hooks/usePreferences";
 import { DEFAULT_WELCOME_FOOTER_TEXT, markWelcomeSeen } from "../lib/welcome";
 import { usePublicText } from "../lib/publicText";
 import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
+import { appConfig } from "../lib/liveConfig";
 
 export function WelcomePage() {
   const t = usePublicText();
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config, loading } = usePublicData("/config", "config", appConfig);
   const preferences = usePreferences();
+  if (loading && !config) {
+    return <section className="welcome-screen" aria-live="polite"><div className="welcome-loading">{t("status.loading")}</div></section>;
+  }
   const resumeHymnNumber = preferences.recentlyOpened?.[0]?.songNumber;
   const welcome = config?.welcomePage || {};
   const style = welcome.animationStyle || "fade";

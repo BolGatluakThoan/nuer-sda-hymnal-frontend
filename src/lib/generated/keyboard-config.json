@@ -1,0 +1,200 @@
+{
+  "keyboardName": "Nuer Standard Keyboard",
+  "language": "nuer",
+  "version": 3,
+  "unicodeSupported": true,
+  "numberRow": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+  ],
+  "rows": [
+    [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    [
+      "K",
+      "L",
+      "TH",
+      "NY",
+      "NH"
+    ],
+    [
+      "M",
+      "N",
+      "T",
+      "R",
+      "Ɣ"
+    ],
+    [
+      "U",
+      "W",
+      "P",
+      "O",
+      "J"
+    ],
+    [
+      "Y",
+      "G",
+      "I",
+      "Ö",
+      "Ä"
+    ],
+    [
+      "Ɛ",
+      "Ɔ",
+      "ŋ",
+      "DH"
+    ]
+  ],
+  "smallRows": [
+    [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    [
+      "k",
+      "l",
+      "th",
+      "ny",
+      "nh"
+    ],
+    [
+      "m",
+      "n",
+      "t",
+      "r",
+      "ɣ"
+    ],
+    [
+      "u",
+      "w",
+      "p",
+      "o",
+      "j"
+    ],
+    [
+      "y",
+      "g",
+      "i",
+      "ö",
+      "ä"
+    ],
+    [
+      "ɛ",
+      "ɔ",
+      "ŋ",
+      "dh"
+    ]
+  ],
+  "additionalLetters": {
+    "capital": [
+      "Ä",
+      "Ë",
+      "A̲",
+      "E̲",
+      "I̲",
+      "O̲",
+      "Ö",
+      "Ɛ̈",
+      "Ɔ̱",
+      "Ɛ̲̈"
+    ],
+    "small": [
+      "ä",
+      "ë",
+      "a̲",
+      "e̲",
+      "i̲",
+      "o̲",
+      "ö",
+      "ɛ̈",
+      "ɔ̱",
+      "ɛ̲̈"
+    ]
+  },
+  "specialKeys": {
+    "multiCharacterLetters": [
+      "TH",
+      "NY",
+      "NH",
+      "DH"
+    ],
+    "unicodeLetters": [
+      "ŋ",
+      "Ö",
+      "ö",
+      "Ä",
+      "ä",
+      "Ɛ",
+      "ɛ",
+      "Ɔ",
+      "ɔ",
+      "Ɣ",
+      "ɣ",
+      "Ë",
+      "ë",
+      "Ɛ̈",
+      "ɛ̈",
+      "Ɔ̱",
+      "ɔ̱",
+      "Ɛ̲̈",
+      "ɛ̲̈",
+      "A̲",
+      "a̲",
+      "E̲",
+      "e̲",
+      "I̲",
+      "i̲",
+      "O̲",
+      "o̲"
+    ],
+    "punctuationKeys": [
+      ".",
+      ",",
+      "?",
+      "!",
+      "'",
+      "\"",
+      ":",
+      ";",
+      "-",
+      "(",
+      ")",
+      "@",
+      "#",
+      "&",
+      "/"
+    ]
+  },
+  "theme": {
+    "backgroundColor": "#121826",
+    "keyColor": "#1a237e",
+    "keyTextColor": "#ffffff",
+    "accentColor": "#ffd700",
+    "borderRadius": 12,
+    "fontFamily": "Charis"
+  },
+  "behavior": {
+    "supportsOffline": true,
+    "predictiveText": false,
+    "autoCapitalize": true,
+    "longPressEnabled": true,
+    "soundEnabled": false,
+    "vibrationEnabled": true
+  }
+}

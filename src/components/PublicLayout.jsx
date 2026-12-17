@@ -10,12 +10,13 @@ import { getHymnSyncStatus, syncHymns } from "../lib/hymnSync";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
 import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
 import { requestPublicDataRefresh } from "../lib/publicDataRefresh";
+import { appConfig } from "../lib/liveConfig";
 
 const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
 
 export function PublicLayout() {
   const { pathname } = useLocation();
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   return <PublicTextProvider translations={config?.publicText}><PublicLayoutContent pathname={pathname} config={config} /></PublicTextProvider>;
 }
 

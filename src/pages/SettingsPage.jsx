@@ -5,11 +5,12 @@ import { usePreferences } from "../hooks/usePreferences";
 import { updatePreferences } from "../lib/preferences";
 import { usePublicData } from "../hooks/usePublicData";
 import { usePublicText } from "../lib/publicText";
+import { appConfig } from "../lib/liveConfig";
 
 export function SettingsPage() {
   const t = usePublicText();
   const prefs = usePreferences();
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const [notice, setNotice] = useState("");
   const updateSetting = (key, value) => {
     updatePreferences((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));

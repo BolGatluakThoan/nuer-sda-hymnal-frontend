@@ -1,18 +1,14 @@
 # Nuer SDA Hymnal Android
 
-## Latest: 1.2
+## Latest: 1.3
 
-Download: `Nuer-SDA-Hymnal-1.2.apk`
+Download: `Nuer-SDA-Hymnal-1.3.apk`
 
-SHA-256: `C6B999CCC49644053FC13183E1DF16B27FD583F8174A15149DCD126E2D8DC056`
+SHA-256: `2F91D13A5E2ED4400E8A5AD960586551DD5D1A75C6B2827CD45EE27D2DE61C47`
 
-Version 1.2 uses versionCode 3 and the same signing certificate as earlier versions, so it can be installed as an update.
+Version 1.3 uses versionCode 4 and the same signing certificate as version 1.0, so it can be installed as an update. It includes the current published hymn catalog and public content for offline use, including when the APK is shared and installed without internet.
 
-## Previous: 1.1
-
-Download: `Nuer-SDA-Hymnal-1.1.apk`
-
-SHA-256: `B2A04058CD82D3334E8CCC368A07DC4D0764B0524458C0F6E0E905385EBD1742`
+Versions 1.1 and 1.2 have been retired; their features are included in version 1.3.
 
 ## Earlier: 1.0
 
@@ -27,4 +23,4 @@ Android installation:
 3. Allow installation from this browser or file manager.
 4. Tap Install.
 
-These are installable debug builds. For stable future updates, build and distribute a release APK signed with a securely backed-up private keystore and update `versionCode` and `versionName` for each release.
+These are installable debug builds for direct sharing. For stable future updates, build and distribute a release APK signed with a securely backed-up private keystore and update `versionCode` and `versionName` for each release.

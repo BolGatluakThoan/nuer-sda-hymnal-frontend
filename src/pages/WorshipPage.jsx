@@ -6,6 +6,7 @@ import { Status } from "../components/Status";
 import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
 import { usePublicText } from "../lib/publicText";
+import { appConfig } from "../lib/liveConfig";
 
 function useHymn(songNumber) {
   const { data: hymns, loading, error, reload } = usePublicData("/hymns", "hymns", []);
@@ -23,7 +24,7 @@ export function WorshipPage() {
   const [font, setFont] = useState(prefs.settings.fontSize + 8);
   const [controls, setControls] = useState(true);
   const sorted = useMemo(() => [...hymns].sort((a, b) => a.songNumber - b.songNumber), [hymns]);
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const scrollEnabled = config?.featureToggles?.autoScrollEnabled !== false;
   const worshipEnabled = config?.featureToggles?.worshipModeEnabled !== false;
 
@@ -74,7 +75,7 @@ export function ProjectionPage() {
   const { hymn, loading, error, reload } = useHymn(songNumber);
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
-  const { data: config } = usePublicData("/config", "config", null);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   useEffect(() => {
     setIndex(0);
   }, [songNumber]);

@@ -9,6 +9,7 @@ import { onPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 let sharedHymns = null;
+const sharedPublicData = new Map();
 const publicRequests = new Map();
 
 async function readCachedData(path) {
@@ -48,13 +49,17 @@ function isNetworkError(error) {
 export function usePublicData(path, key, initialValue) {
   const t = usePublicText();
   const hasSharedHymns = path === "/hymns" && sharedHymns !== null;
-  const [data, setData] = useState(() => hasSharedHymns ? sharedHymns : initialValue);
-  const [loading, setLoading] = useState(() => !hasSharedHymns);
+  const hasSharedPublicData = path !== "/hymns" && sharedPublicData.has(path);
+  const [data, setData] = useState(() => hasSharedHymns
+    ? sharedHymns
+    : hasSharedPublicData && !navigator.onLine ? sharedPublicData.get(path) : initialValue);
+  const [loading, setLoading] = useState(() => !hasSharedHymns && !hasSharedPublicData);
   const [error, setError] = useState("");
-  const hasLoaded = useRef(hasSharedHymns);
+  const hasLoaded = useRef(hasSharedHymns || hasSharedPublicData);
 
   const updateData = useCallback((value) => {
     if (path === "/hymns" && Array.isArray(value)) sharedHymns = value;
+    else if (value !== null && value !== undefined) sharedPublicData.set(path, value);
     setData(value);
   }, [path]);
 
@@ -69,8 +74,13 @@ export function usePublicData(path, key, initialValue) {
         if (cached !== null) await cacheWrite(path, cached);
       }
       if (cached !== null) {
-        updateData(cached);
-        setLoading(false);
+        if (!navigator.onLine) {
+          updateData(cached);
+          setLoading(false);
+        } else if (path === "/hymns") {
+          updateData(cached);
+          setLoading(false);
+        }
       }
 
       if (path === "/hymns") {
