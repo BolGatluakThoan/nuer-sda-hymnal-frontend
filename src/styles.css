@@ -214,10 +214,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .keyboard-actions .space-key { flex: 5; }
 @media (max-width: 760px) {
   .page-main:has(.search-field-wrap.keyboard-open) { padding-bottom: 390px; }
+  .page-main:has(.nuer-text-control.keyboard-docked.keyboard-open) { padding-bottom: 390px; }
   .search-field-wrap.keyboard-open { z-index: 31; }
   .hero-search:has(.search-field-wrap.keyboard-open) { z-index: 31; }
   body:has(.search-field-wrap.keyboard-open) .mobile-bottom-nav { z-index: 1; }
+  .create-playlist-form:has(.nuer-text-control.keyboard-docked.keyboard-open) { position: relative; z-index: 31; }
+  body:has(.nuer-text-control.keyboard-docked.keyboard-open) .mobile-bottom-nav { z-index: 1; }
   .search-field-wrap.keyboard-open .nuer-keyboard {
+    position: fixed;
+    z-index: 1000;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: min(390px, 60dvh);
+    overflow-y: auto;
+    margin: 0;
+    padding-bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+    border-radius: 12px 12px 0 0;
+    overscroll-behavior: contain;
+  }
+  .nuer-text-control.keyboard-docked.keyboard-open .nuer-keyboard {
     position: fixed;
     z-index: 1000;
     right: 0;

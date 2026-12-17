@@ -1,14 +1,20 @@
 # Nuer SDA Hymnal Android
 
-## Latest: 1.1
+## Latest: 1.2
+
+Download: `Nuer-SDA-Hymnal-1.2.apk`
+
+SHA-256: `C6B999CCC49644053FC13183E1DF16B27FD583F8174A15149DCD126E2D8DC056`
+
+Version 1.2 uses versionCode 3 and the same signing certificate as earlier versions, so it can be installed as an update.
+
+## Previous: 1.1
 
 Download: `Nuer-SDA-Hymnal-1.1.apk`
 
 SHA-256: `B2A04058CD82D3334E8CCC368A07DC4D0764B0524458C0F6E0E905385EBD1742`
 
-Version 1.1 uses versionCode 2 and the same signing certificate as 1.0, so it can be installed as an update.
-
-## Previous: 1.0
+## Earlier: 1.0
 
 Download: `Nuer-SDA-Hymnal-1.0.apk`
 

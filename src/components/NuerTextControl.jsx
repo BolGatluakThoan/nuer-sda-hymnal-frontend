@@ -3,7 +3,7 @@ import { NuerKeyboard } from "./NuerKeyboard";
 import { lastGraphemeLength } from "../lib/unicode";
 import { usePublicText } from "../lib/publicText";
 
-export function NuerTextControl({ value, onChange, multiline = false, ...props }) {
+export function NuerTextControl({ value, onChange, multiline = false, keyboardDocked = false, ...props }) {
   const [keyboard, setKeyboard] = useState(false);
   const t = usePublicText();
   const ref = useRef(null);
@@ -40,7 +40,7 @@ export function NuerTextControl({ value, onChange, multiline = false, ...props }
   };
   const Field = multiline ? "textarea" : "input";
   return (
-    <div className="nuer-text-control">
+    <div className={`nuer-text-control${keyboardDocked ? " keyboard-docked" : ""}${keyboard ? " keyboard-open" : ""}`}>
       <Field ref={ref} value={value} onChange={(event) => onChange(event.target.value)} {...props} inputMode={keyboard ? "none" : props.inputMode} />
       <button className="nuer-control-toggle" type="button" aria-label={t("search.keyboard")} aria-expanded={keyboard} onClick={toggleKeyboard}>Ɛ̈</button>
       {keyboard && <NuerKeyboard onInsert={insert} onBackspace={backspace} onSpace={() => insert(" ")} onClose={closeKeyboard} />}
