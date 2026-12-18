@@ -146,12 +146,14 @@ export function AdminApp() {
       .catch((requestError) => {
         if (!active) return;
         setUser(null);
-        const networkFailure = !navigator.onLine
-          || requestError instanceof TypeError
+        const networkFailure = requestError instanceof TypeError
           || ["AbortError", "TimeoutError"].includes(requestError?.name);
-        if (networkFailure) {
+        if (!navigator.onLine) {
           setSessionUnavailable(true);
           setError("");
+        } else if (networkFailure) {
+          setSessionUnavailable(false);
+          setError("Could not reach the admin server. Check your connection and try signing in again.");
         } else if (requestError.status !== 401) {
           setError(`Could not check admin session. ${requestError.message}`);
         }
