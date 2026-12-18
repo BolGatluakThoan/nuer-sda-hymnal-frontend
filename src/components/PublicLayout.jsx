@@ -11,18 +11,21 @@ import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
 import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
 import { requestPublicDataRefresh } from "../lib/publicDataRefresh";
 import { appConfig } from "../lib/liveConfig";
+import { welcomeSeenKey } from "../lib/welcome";
 
 const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
 
 export function PublicLayout() {
   const { pathname } = useLocation();
-  const { data: config } = usePublicData("/config", "config", appConfig);
-  return <PublicTextProvider translations={config?.publicText}><PublicLayoutContent pathname={pathname} config={config} /></PublicTextProvider>;
+  const { data: config, loading } = usePublicData("/config", "config", appConfig);
+  const isStartupWelcome = pathname === "/"
+    && window.sessionStorage.getItem(welcomeSeenKey) !== "true"
+    && (loading || config?.welcomePage?.showWelcomePage === true);
+  return <PublicTextProvider translations={config?.publicText}><PublicLayoutContent pathname={pathname} config={config} isWelcomePage={pathname === "/welcome" || isStartupWelcome} /></PublicTextProvider>;
 }
 
-function PublicLayoutContent({ pathname, config }) {
+function PublicLayoutContent({ pathname, config, isWelcomePage }) {
   const t = usePublicText();
-  const isWelcomePage = pathname === "/welcome";
   const preferences = usePreferences();
   const theme = preferences.settings.theme;
   const resumeHymnNumber = preferences.recentlyOpened?.[0]?.songNumber;
