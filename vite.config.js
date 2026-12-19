@@ -6,6 +6,9 @@ const base = process.env.GITHUB_PAGES === "true" ? "/nuer-sda-hymnal-frontend/" 
 
 export default defineConfig({
   base,
+  build: {
+    target: "es2015",
+  },
   plugins: [
     react(),
     VitePWA({

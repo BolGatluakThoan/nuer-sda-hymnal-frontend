@@ -17,10 +17,10 @@ const AUTO_SYNC_INTERVAL_MS = 60 * 1000;
 
 export function PublicLayout() {
   const { pathname } = useLocation();
-  const { data: config, loading } = usePublicData("/config", "config", appConfig);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const isStartupWelcome = pathname === "/"
     && window.sessionStorage.getItem(welcomeSeenKey) !== "true"
-    && (loading || config?.welcomePage?.showWelcomePage === true);
+    && config?.welcomePage?.showWelcomePage === true;
   return <PublicTextProvider translations={config?.publicText}><PublicLayoutContent pathname={pathname} config={config} isWelcomePage={pathname === "/welcome" || isStartupWelcome} /></PublicTextProvider>;
 }
 
@@ -32,6 +32,7 @@ function PublicLayoutContent({ pathname, config, isWelcomePage }) {
   const resumeHymnLabel = resumeHymnNumber ? t("nav.returnToHymn", { number: resumeHymnNumber }) : "";
   const showResumeHymn = resumeHymnNumber
     && pathname !== "/"
+    && pathname !== "/hymns"
     && pathname !== `/hymn/${resumeHymnNumber}`;
 
   useEffect(() => {
@@ -98,9 +99,9 @@ function PublicLayoutContent({ pathname, config, isWelcomePage }) {
   return (
     <div className={`app-shell${isWelcomePage ? " welcome-shell" : ""}`}>
       {!isWelcomePage && <header className="site-header">
-        <Link className="brand" to="/"><span className="brand-mark">♪</span><span>{title}<small>{t("nav.appSubtitle")}</small></span></Link>
+        <Link className="brand" to="/hymns"><span className="brand-mark">♪</span><span>{title}<small>{t("nav.appSubtitle")}</small></span></Link>
         <nav className="desktop-nav" aria-label={t("nav.mainAria")}>
-          <NavLink to="/" end aria-label={t("nav.home")} title={t("nav.home")}><Home size={17} /><span className="nav-label">{t("nav.home")}</span></NavLink>
+          <NavLink to="/hymns" aria-label={t("nav.home")} title={t("nav.home")}><Home size={17} /><span className="nav-label">{t("nav.home")}</span></NavLink>
           <NavLink to="/search" aria-label={t("nav.search")} title={t("nav.search")}><Search size={17} /><span className="nav-label">{t("nav.search")}</span></NavLink>
           <NavLink to="/favorites" aria-label={t("nav.favorites")} title={t("nav.favorites")}><Heart size={17} /><span className="nav-label">{t("nav.favorites")}</span></NavLink>
           <NavLink to="/bookmarks" aria-label={t("nav.bookmarks")} title={t("nav.bookmarks")}><Bookmark size={17} /><span className="nav-label">{t("nav.bookmarks")}</span></NavLink>
@@ -116,7 +117,7 @@ function PublicLayoutContent({ pathname, config, isWelcomePage }) {
       </main>
       {!isWelcomePage && <footer className="site-footer">{title} <span>·</span> {t("nav.footerSuffix")}{copyrightText && <> <span>·</span> {copyrightText}</>}<nav className="footer-pages" aria-label="Information"><Link to="/about">{t("nav.about")}</Link><Link to="/contact">{t("nav.contact")}</Link></nav></footer>}
       {!isWelcomePage && <div className="mobile-bottom-nav">
-        <NavLink to="/" end><Home size={18} /><small>{t("nav.home")}</small></NavLink>
+        <NavLink to="/hymns"><Home size={18} /><small>{t("nav.home")}</small></NavLink>
         <NavLink to="/search"><Search size={18} /><small>{t("nav.search")}</small></NavLink>
         <NavLink to="/favorites"><Heart size={18} /><small>{t("nav.saved")}</small></NavLink>
         <NavLink to="/playlists"><ListMusic size={18} /><small>{t("nav.playlists")}</small></NavLink>

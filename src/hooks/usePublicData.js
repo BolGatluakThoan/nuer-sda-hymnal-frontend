@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../lib/api";
+import { api, isNetworkError } from "../lib/api";
 import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
 import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
 import { readBundledPublicData } from "../lib/bundledPublicData";
@@ -40,12 +40,6 @@ async function fetchPublicData(path) {
   }
 }
 
-function isNetworkError(error) {
-  return error instanceof TypeError
-    || ["AbortError", "TimeoutError"].includes(error?.name)
-    || /failed to fetch|networkerror|load failed|timed out/i.test(error?.message || "");
-}
-
 export function usePublicData(path, key, initialValue) {
   const t = usePublicText();
   const hasSharedHymns = path === "/hymns" && sharedHymns !== null;
@@ -64,6 +58,13 @@ export function usePublicData(path, key, initialValue) {
   }, [path]);
 
   const load = useCallback(async (syncHymnsManually = false) => {
+    if (path === "/hymns" && sharedHymns !== null && !syncHymnsManually) {
+      updateData(sharedHymns);
+      setLoading(false);
+      setError(sharedHymns.length ? "" : t("status.manualSync"));
+      hasLoaded.current = true;
+      return;
+    }
     if (path !== "/hymns" && !hasLoaded.current) setLoading(true);
     setError("");
     let cached = null;

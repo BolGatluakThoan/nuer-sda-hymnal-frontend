@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Activity, Bell, BookOpen, Boxes, ChevronDown, ChevronRight, CircleUserRound, Eye, EyeOff, Image, Languages, LayoutDashboard, LogOut, Menu, Palette, Settings, Shield, SlidersHorizontal, Users, WifiOff, X } from "lucide-react";
-import { api, jsonBody, signAndUpload, rememberAdminSessionToken, forgetAdminSessionToken } from "../lib/api";
+import { api, isApiUnavailable, jsonBody, signAndUpload, rememberAdminSessionToken, forgetAdminSessionToken } from "../lib/api";
 import { cacheWrite } from "../lib/offlineDb";
 import { DEFAULT_WELCOME_FOOTER_TEXT } from "../lib/welcome";
 import { getPublicText, PUBLIC_TEXT_FIELDS } from "../lib/publicText";
@@ -86,18 +86,19 @@ function AdminImagePreview({ src, alt, emptyMessage, fit = "cover" }) {
   );
 }
 
-function AdminLogin({ onLogin, error, busy }) {
+function AdminLogin({ onLogin, error, busy, appConfig }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const text = (key) => getPublicText(appConfig?.publicText, key);
   return (
     <div className="admin-login-screen">
       <form className="admin-login-card" onSubmit={(event) => { event.preventDefault(); onLogin(email, password); }}>
-        <span className="admin-brand-icon">♪</span><p className="eyebrow">NUER SDA HYMNAL</p><h1>Admin Dashboard</h1><p className="admin-muted">Sign in with an administrator account.</p>
-        <label>Email<input id="admin-email" type="email" name="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <label>Password<PasswordInput id="admin-password" name="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <span className="admin-brand-icon">♪</span><p className="eyebrow">NUER SDA HYMNAL</p><h1>{text("admin.loginTitle")}</h1><p className="admin-muted">{text("admin.loginSubtitle")}</p><p className="admin-muted" role="status">{text(navigator.onLine ? "admin.loginOnlineStatus" : "admin.loginOfflineStatus")}</p>
+        <label>{text("admin.loginEmail")}<input id="admin-email" type="email" name="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <label>{text("admin.loginPassword")}<PasswordInput id="admin-password" name="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
         {error && <div className="admin-error" role="alert">{error}</div>}
-        <button className="admin-primary-button" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        <Link className="admin-back-link" to="/">← Back to public hymnal</Link>
+        <button className="admin-primary-button" disabled={busy}>{busy ? "Signing in…" : text("admin.loginSignIn")}</button>
+        <Link className="admin-back-link" to="/hymns">← {text("offline.adminBackButton")}</Link>
       </form>
     </div>
   );
@@ -146,14 +147,9 @@ export function AdminApp() {
       .catch((requestError) => {
         if (!active) return;
         setUser(null);
-        const networkFailure = requestError instanceof TypeError
-          || ["AbortError", "TimeoutError"].includes(requestError?.name);
-        if (!navigator.onLine) {
+        if (!navigator.onLine || isApiUnavailable(requestError)) {
           setSessionUnavailable(true);
           setError("");
-        } else if (networkFailure) {
-          setSessionUnavailable(false);
-          setError("Could not reach the admin server. Check your connection and try signing in again.");
         } else if (requestError.status !== 401) {
           setError(`Could not check admin session. ${requestError.message}`);
         }
@@ -175,7 +171,13 @@ export function AdminApp() {
       setUser(result.user);
       navigate("/admin/dashboard", { replace: true });
     } catch (requestError) {
-      setError(requestError.message);
+      if (!navigator.onLine || isApiUnavailable(requestError)) {
+        setUser(null);
+        setSessionUnavailable(true);
+        setError("");
+      } else {
+        setError(requestError.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -195,20 +197,20 @@ export function AdminApp() {
         <section className="admin-login-card admin-offline-card" role="status">
           <span className="admin-brand-icon" aria-hidden="true"><WifiOff size={25} /></span>
           <p className="eyebrow">NUER SDA HYMNAL</p>
-          <h1>Admin sign-in unavailable</h1>
+          <h1>{getPublicText(appConfig?.publicText, "offline.adminTitle")}</h1>
           <p className="admin-muted">{getPublicText(appConfig?.publicText, "offline.adminSessionMessage")}</p>
-          <button className="admin-primary-button" type="button" onClick={() => navigate("/")}>{getPublicText(appConfig?.publicText, "offline.adminBackButton")}</button>
+          <button className="admin-primary-button" type="button" onClick={() => navigate("/hymns")}>{getPublicText(appConfig?.publicText, "offline.adminBackButton")}</button>
         </section>
       </div>
     );
   }
-  if (!user && location.pathname === "/admin/login") {
-    return <AdminLogin onLogin={login} error={error} busy={busy} />;
-  }
   if (loading) return <div className="admin-loading">Loading admin session…</div>;
+  if (!user && location.pathname === "/admin/login") {
+    return <AdminLogin onLogin={login} error={error} busy={busy} appConfig={appConfig} />;
+  }
   if (!user) {
     if (location.pathname !== "/admin/login") return <Navigate to="/admin/login" replace />;
-    return <AdminLogin onLogin={login} error={error} busy={busy} />;
+    return <AdminLogin onLogin={login} error={error} busy={busy} appConfig={appConfig} />;
   }
   if (location.pathname === "/admin/login") return <Navigate to="/admin/dashboard" replace />;
   const allowed = navItems.filter(([key]) => permission[key](user.role));

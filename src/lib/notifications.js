@@ -4,6 +4,11 @@ export function getHymnNotificationId(hymn) {
   return `hymn_${identity}_${revision}`;
 }
 
+export function getAnnouncementNotificationId(announcement) {
+  const revision = announcement.updatedAt || announcement.createdAt || "undated";
+  return `ann_${announcement.id}_${revision}`;
+}
+
 export function initializeNotificationBaseline(preferences, notifications) {
   if (preferences.notificationBaselineInitialized) return preferences;
   return {

@@ -12,15 +12,20 @@ import { AboutPage, ContactPage } from "./pages/InfoPages";
 import { WorshipPage, ProjectionPage } from "./pages/WorshipPage";
 import { AdminApp } from "./pages/AdminApp";
 import { usePublicData } from "./hooks/usePublicData";
-import { useEffect } from "react";
-import { shouldShowWelcome, welcomeSeenKey } from "./lib/welcome";
+import { useEffect, useState } from "react";
+import { appStartedKey, shouldShowWelcome, welcomeSeenKey } from "./lib/welcome";
 import { appConfig } from "./lib/liveConfig";
 
 function HomeGate() {
-  const { data: config, loading } = usePublicData("/config", "config", appConfig);
+  const { data: config } = usePublicData("/config", "config", appConfig);
+  const [firstLaunchThisSession] = useState(() => window.sessionStorage.getItem(appStartedKey) !== "true");
   const welcomeSeen = window.sessionStorage.getItem(welcomeSeenKey) === "true";
-  if (loading && !welcomeSeen) return <WelcomePage />;
-  if (shouldShowWelcome(config)) return <Navigate to="/welcome" replace />;
+
+  useEffect(() => {
+    window.sessionStorage.setItem(appStartedKey, "true");
+  }, []);
+
+  if (firstLaunchThisSession && !welcomeSeen && shouldShowWelcome(config)) return <WelcomePage />;
   return <HomePage />;
 }
 
@@ -40,6 +45,7 @@ function AppRoutes() {
         <Route path="/admin/*" element={<AdminApp />} />
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomeGate />} />
+          <Route path="/hymns" element={<HomePage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/hymn/:songNumber" element={<HymnDetailPage />} />

@@ -4,7 +4,7 @@
 
 Download: `Nuer-SDA-Hymnal-1.4.apk`
 
-SHA-256: `3A54034D76476CA88CAF53E83B9D482A80F91BC14CBFE928545A780466B17537`
+SHA-256: `1B56717F44634771D06629E009CBE89B07C7147AC1C528E2237BE5EF9CB0F4F2`
 
 Version 1.4 uses versionCode 6 and can be installed as an update to version 1.3. It includes 711 published hymns and packaged public content for offline use, including when the APK is shared and installed without internet.
 

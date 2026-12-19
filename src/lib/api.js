@@ -30,6 +30,16 @@ export function forgetAdminSessionToken() {
   }
 }
 
+export function isNetworkError(error) {
+  return error instanceof TypeError
+    || ["AbortError", "TimeoutError"].includes(error?.name)
+    || /failed to fetch|networkerror|load failed|timed out/i.test(error?.message || "");
+}
+
+export function isApiUnavailable(error) {
+  return isNetworkError(error) || [502, 503, 504].includes(error?.status);
+}
+
 export async function api(path, options = {}) {
   const token = getAdminSessionToken();
   const response = await fetch(`${API_BASE}${path}`, {

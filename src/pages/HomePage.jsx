@@ -140,7 +140,7 @@ export function HomePage() {
         {renderSection(t("home.recent"), recent, homepage.showRecentHymns !== false)}
         {renderSection(t("home.favorites"), favorites, homepage.showFavorites !== false)}
         {homepage.showCategories !== false && categories.length > 0 && <section className="content-section"><div className="section-heading"><h2>{t("home.categories")}</h2></div><div className="category-chips">{categories.map((item) => <Link to={`/?category=${encodeURIComponent(item)}`} key={item}>{item}<ArrowRight size={14} /></Link>)}</div></section>}
-        <section className="content-section"><div className="section-heading"><h2>{category || t("home.allHymns")}</h2><span>{t("home.hymnCount", { count: matching.length })}</span><button className="icon-button" onClick={hymns.reload} title={t("home.sync")}><RefreshCw size={17} /></button></div><div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div></section>
+        <section className="content-section"><div className="section-heading"><h2>{category || t("home.allHymns")}</h2><span>{hymns.loading ? t("status.loading") : t("home.hymnCount", { count: matching.length })}</span><button className="icon-button" onClick={hymns.reload} title={t("home.sync")}><RefreshCw size={17} /></button></div>{hymns.loading ? null : <div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div>}</section>
       </>}
     </div>
   );

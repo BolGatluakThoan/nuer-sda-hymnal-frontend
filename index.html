@@ -5,6 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1a237e" />
     <meta name="description" content="Nuer SDA Hymnal — worship in your language." />
+    <script>
+      window.globalThis = window.globalThis || window;
+      if (!window.queueMicrotask) {
+        window.queueMicrotask = function(callback) { Promise.resolve().then(callback); };
+      }
+      if (!Object.fromEntries) {
+        Object.fromEntries = function(entries) {
+          const result = {};
+          for (const entry of entries) result[entry[0]] = entry[1];
+          return result;
+        };
+      }
+      if (!Array.prototype.at) {
+        Array.prototype.at = function(index) {
+          const position = index < 0 ? this.length + index : index;
+          return position < 0 || position >= this.length ? undefined : this[position];
+        };
+      }
+      if (!String.prototype.replaceAll) {
+        String.prototype.replaceAll = function(search, replacement) {
+          return this.split(search).join(replacement);
+        };
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Nuer SDA Hymnal</title>
   </head>

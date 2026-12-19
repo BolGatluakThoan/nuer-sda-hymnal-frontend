@@ -9,11 +9,8 @@ import { appConfig } from "../lib/liveConfig";
 
 export function WelcomePage() {
   const t = usePublicText();
-  const { data: config, loading } = usePublicData("/config", "config", appConfig);
+  const { data: config } = usePublicData("/config", "config", appConfig);
   const preferences = usePreferences();
-  if (loading && !config) {
-    return <section className="welcome-screen" aria-live="polite"><div className="welcome-loading">{t("status.loading")}</div></section>;
-  }
   const resumeHymnNumber = preferences.recentlyOpened?.[0]?.songNumber;
   const welcome = config?.welcomePage || {};
   const style = welcome.animationStyle || "fade";
@@ -44,7 +41,7 @@ export function WelcomePage() {
           {bibleVerseText && <blockquote>{bibleVerseText}</blockquote>}
           {bibleVerseReference && <figcaption>{bibleVerseReference}</figcaption>}
         </figure>}
-        <Link className="primary-button" to="/" onClick={() => markWelcomeSeen()}>{welcome.buttonLabel || t("welcome.openHymnal")}<ArrowRight size={18} /></Link>
+        <Link className="primary-button" to="/hymns" onClick={() => markWelcomeSeen()}>{welcome.buttonLabel || t("welcome.openHymnal")}<ArrowRight size={18} /></Link>
         {welcome.showResumeHymnLink && resumeHymnNumber && <Link className="welcome-resume-hymn" to={`/hymn/${resumeHymnNumber}`} onClick={() => markWelcomeSeen()}><BookOpen size={16} />{t("nav.returnToHymn", { number: resumeHymnNumber })}</Link>}
       </div>
       {(footerText || copyrightText) && <div className="welcome-footer">{footerText && <div>{footerText}</div>}<div>{copyrightText}</div></div>}

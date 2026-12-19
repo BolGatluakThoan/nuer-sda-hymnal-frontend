@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { usePreferences } from "../hooks/usePreferences";
 import { usePublicData } from "../hooks/usePublicData";
 import { updatePreferences } from "../lib/preferences";
-import { getHymnNotificationId, initializeNotificationBaseline } from "../lib/notifications";
+import { getAnnouncementNotificationId, getHymnNotificationId, initializeNotificationBaseline } from "../lib/notifications";
 import { usePublicText } from "../lib/publicText";
 
 export function NotificationCenter() {
@@ -34,7 +34,7 @@ export function NotificationCenter() {
       const date = new Date(hymn.updatedAt || hymn.metadata?.updatedAt || hymn.createdAt || 0).getTime();
       return date >= since;
     }).map((hymn) => ({ id: getHymnNotificationId(hymn), title: t("notifications.hymnUpdated"), body: `${hymn.songNumber}. ${hymn.title}`, time: hymn.updatedAt || hymn.createdAt, type: "hymn", number: hymn.songNumber }));
-    const latestAnnouncements = announcements.map((item) => ({ id: `ann_${item.id}`, title: item.title, body: item.body, time: item.createdAt, type: "announcement" }));
+    const latestAnnouncements = announcements.map((item) => ({ id: getAnnouncementNotificationId(item), title: item.title, body: item.body, time: item.updatedAt || item.createdAt, type: "announcement" }));
     return [...recentHymns, ...latestAnnouncements].sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0)).slice(0, 40);
   }, [hymns, announcements, t]);
   useEffect(() => {

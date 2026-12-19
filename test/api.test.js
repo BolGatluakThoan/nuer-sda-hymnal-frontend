@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { api, forgetAdminSessionToken, rememberAdminSessionToken } from "../src/lib/api.js";
+import { api, forgetAdminSessionToken, isApiUnavailable, isNetworkError, rememberAdminSessionToken } from "../src/lib/api.js";
+
+test("admin API network failures are distinguished from server responses", () => {
+  assert.equal(isNetworkError(new TypeError("Failed to fetch")), true);
+  assert.equal(isNetworkError(Object.assign(new Error("Request timed out"), { name: "TimeoutError" })), true);
+  assert.equal(isNetworkError(Object.assign(new Error("Request failed (503)."), { status: 503 })), false);
+  assert.equal(isApiUnavailable(Object.assign(new Error("Service unavailable"), { status: 503 })), true);
+  assert.equal(isApiUnavailable(Object.assign(new Error("Invalid credentials"), { status: 401 })), false);
+});
 
 test("admin API requests use the in-memory token when local storage is unavailable", async () => {
   const originalFetch = globalThis.fetch;
