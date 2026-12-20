@@ -1,6 +1,16 @@
 # Nuer SDA Hymnal Android
 
-## Latest: 1.5.0
+## Latest: 1.5.1
+
+Download: `Nuer-SDA-Hymnal-1.5.1.apk`
+
+SHA-256: `C5EBFE29C9A77D56F9FC2EF6336B72C928A4D4714C2C13B37908879D9AB7A176`
+
+Size: 27,365,830 bytes (26.10 MiB)
+
+Version 1.5.1 uses versionCode 8 and can be installed as an update to version 1.5.0 or earlier. It displays the full matching hymn list together and includes the OTA updater. It includes 711 published hymns and packaged public content for offline use. Existing locally stored app data is preserved.
+
+## Previous: 1.5.0
 
 Download: `Nuer-SDA-Hymnal-1.5.0.apk`
 
@@ -8,7 +18,7 @@ SHA-256: `1142093ADB4350AA95AC0F5391622505C7CA9413BB5E610DB61148753CBF7B25`
 
 Size: 27,814,486 bytes (26.53 MiB)
 
-Version 1.5.0 uses versionCode 7 and can be installed as an update to version 1.4. It is the transition APK that enables future Android OTA frontend updates. It includes 711 published hymns and packaged public content for offline use. Existing locally stored app data is preserved.
+Version 1.5.0 uses versionCode 7 and is the transition APK that introduced the OTA updater.
 
 ## Previous: 1.4
 
@@ -35,7 +45,7 @@ These are installable debug builds for direct sharing. For stable future updates
 
 ## OTA updates
 
-Install the transition APK (`versionCode` 7, version 1.5.0) before expecting OTA updates. It keeps the application ID and the signing certificate used by version 1.4. The OTA updater replaces only web assets; native Android code and permissions still require a new APK.
+Install version 1.5.1 (`versionCode` 8) to receive OTA bundles targeting version 1.5.1 or later. It keeps the application ID and signing certificate used by earlier releases. The OTA updater replaces only web assets; native Android code and permissions still require a new APK.
 
 Frontend changes pushed to `main` run the separate Android OTA workflow. It publishes a signed, encrypted bundle as a GitHub Release. The app checks at startup and when it reconnects, shows an in-app prompt with release notes, and downloads only after the user chooses. This is not an Android push notification; users see it the next time they open the app online.
 
