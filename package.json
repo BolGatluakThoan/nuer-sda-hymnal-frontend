@@ -7,12 +7,16 @@
     "build": "vite build",
     "test": "node --test",
     "preview": "vite preview --host 0.0.0.0",
+    "prepare:ota": "node scripts/prepare-ota-bundle.mjs",
+    "build:ota": "npm run build && npm run prepare:ota",
+    "android:transition-apk": "npm run build:ota && cap sync android && cd android && gradlew.bat assembleDebug",
     "android:apk": "npm run build && cap sync android && npm run export:android-hymns --prefix ../server && npm run export:android-public-assets --prefix ../server && cd android && gradlew.bat assembleDebug",
     "android:open": "cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@capgo/capacitor-updater": "^9.1.6",
     "@vitejs/plugin-react": "^4.3.4",
     "dexie": "^4.4.7",
     "lucide-react": "^0.468.0",

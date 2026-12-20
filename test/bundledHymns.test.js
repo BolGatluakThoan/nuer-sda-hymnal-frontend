@@ -9,8 +9,13 @@ test("bundled hymns seed and upgrade atomically without replacing user data or n
   globalThis.window = { dispatchEvent() {} };
 
   const { getCachedHymns, getOfflineRecord, offlineDb } = await import("../src/lib/offlineDb.js");
-  const { installBundledHymnDatabase } = await import("../src/lib/bundledHymns.js");
+  const {
+    getPreloadedHymnPreview,
+    installBundledHymnDatabase,
+    readBundledHymnBundle,
+  } = await import("../src/lib/bundledHymns.js");
   context.after(async () => {
+    delete globalThis.window.__NUER_SDA_HYMN_PREVIEW__;
     offlineDb.close();
     await offlineDb.delete();
   });
@@ -29,6 +34,31 @@ test("bundled hymns seed and upgrade atomically without replacing user data or n
       { _id: "bbbbbbbbbbbbbbbbbbbbbbbb", songNumber: 2, title: "Second", sections: [{ content: { plainText: "Lyrics" } }] },
     ],
   };
+
+  const bundleRequests = [];
+  globalThis.window.__NUER_SDA_HYMN_PREVIEW__ = [firstBundle.hymns[0]];
+  assert.equal(
+    getPreloadedHymnPreview(),
+    globalThis.window.__NUER_SDA_HYMN_PREVIEW__,
+    "the small APK preview is available synchronously before full catalog loading",
+  );
+  globalThis.fetch = async (url) => {
+    bundleRequests.push(String(url));
+    return {
+    status: 200,
+    ok: true,
+    json: async () => String(url).endsWith("hymns-manifest-v1.json") ? firstManifest : firstBundle,
+    };
+  };
+  const { bundle: readyBundle } = await readBundledHymnBundle();
+  assert.deepEqual(readyBundle.hymns, firstBundle.hymns);
+  assert.deepEqual(bundleRequests, [
+    "/offline/hymns-manifest-v1.json",
+    "/offline/hymns-v1.json",
+  ]);
+  assert.equal((await getCachedHymns()).length, 0, "the bundled hymns can render before IndexedDB seeding");
+  globalThis.fetch = async () => { throw new Error("Preloaded hymns should not fetch."); };
+  assert.deepEqual((await readBundledHymnBundle()).bundle.hymns, firstBundle.hymns);
 
   assert.equal(await installBundledHymnDatabase(firstManifest, firstBundle), true);
   assert.equal((await getCachedHymns()).length, 2);

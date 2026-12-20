@@ -6,6 +6,7 @@ import { cacheWrite } from "../lib/offlineDb";
 import { DEFAULT_WELCOME_FOOTER_TEXT } from "../lib/welcome";
 import { getPublicText, PUBLIC_TEXT_FIELDS } from "../lib/publicText";
 import { usePublicData } from "../hooks/usePublicData";
+import { appConfig as bundledAppConfig } from "../lib/liveConfig";
 import { NuerTextControl } from "../components/NuerTextControl";
 import { correctNuerText } from "../lib/unicode";
 import { MAX_RECENTLY_OPENED_HYMNS } from "../lib/preferences";
@@ -61,6 +62,10 @@ function PasswordInput({ id, name, value, onChange, autoComplete = "current-pass
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
+        inputMode="text"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         required={required}
         placeholder={placeholder}
         minLength={minLength}
@@ -94,7 +99,7 @@ function AdminLogin({ onLogin, error, busy, appConfig }) {
     <div className="admin-login-screen">
       <form className="admin-login-card" onSubmit={(event) => { event.preventDefault(); onLogin(email, password); }}>
         <span className="admin-brand-icon">♪</span><p className="eyebrow">NUER SDA HYMNAL</p><h1>{text("admin.loginTitle")}</h1><p className="admin-muted">{text("admin.loginSubtitle")}</p><p className="admin-muted" role="status">{text(navigator.onLine ? "admin.loginOnlineStatus" : "admin.loginOfflineStatus")}</p>
-        <label>{text("admin.loginEmail")}<input id="admin-email" type="email" name="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <label>{text("admin.loginEmail")}<input id="admin-email" type="email" name="email" autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         <label>{text("admin.loginPassword")}<PasswordInput id="admin-password" name="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
         {error && <div className="admin-error" role="alert">{error}</div>}
         <button className="admin-primary-button" disabled={busy}>{busy ? "Signing in…" : text("admin.loginSignIn")}</button>
@@ -105,7 +110,7 @@ function AdminLogin({ onLogin, error, busy, appConfig }) {
 }
 
 export function AdminApp() {
-  const { data: appConfig, setData: setAppConfig } = usePublicData("/config", "config", null);
+  const { data: appConfig, setData: setAppConfig } = usePublicData("/config", "config", bundledAppConfig);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -204,7 +209,7 @@ export function AdminApp() {
       </div>
     );
   }
-  if (loading) return <div className="admin-loading">Loading admin session…</div>;
+  if (loading && location.pathname !== "/admin/login") return <div className="admin-loading">Loading admin session…</div>;
   if (!user && location.pathname === "/admin/login") {
     return <AdminLogin onLogin={login} error={error} busy={busy} appConfig={appConfig} />;
   }

@@ -4,5 +4,12 @@
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
+  },
+  "plugins": {
+    "extConfig": {},
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "publicKey": "-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEA3fDIK3mIhZGXpWbWR9XSLUfbgOMAr04zPDgJQgndJNSI47/bFSvk\nZB9ArtpmGRzbYksrZqlkdg0RO2lOtdIkhSrsJCOPzFUzVQf+wuYJC+hqU529GZk3\nyZfIepnptIdgJOOawkvru8OuDUqnxQ0EIePgyuxIECd1aJfN6gYy7LYXG0hbGUck\nj6M1inLDl054eRvJBW5yKhX2hmc5lMrADv58uFtKLUzMS+KZe0lNW4AVKmlM7IKN\nTu9CG9acwMXBcwQx6YiAkfvM02GI8Hxg8oN/fH8yHfjSAFJW+SRNjXAGCMSWBYCF\n1287T9ERbAkN2oZIr4wWYSnpmhDIFVOKBwIDAQAB\n-----END RSA PUBLIC KEY-----\n"
+    }
   }
 }

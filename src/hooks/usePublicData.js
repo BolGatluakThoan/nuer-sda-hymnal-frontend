@@ -1,22 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { api, isNetworkError } from "../lib/api";
 import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
-import { initializeBundledHymnDatabase } from "../lib/bundledHymns";
+import {
+  getPreloadedHymnPreview,
+  initializeBundledHymnDatabase,
+  readBundledHymnBundle,
+} from "../lib/bundledHymns";
 import { readBundledPublicData } from "../lib/bundledPublicData";
 import { syncHymns } from "../lib/hymnSync";
 import { usePublicText } from "../lib/publicText";
 import { onPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const REQUEST_TIMEOUT_MS = 15_000;
-let sharedHymns = null;
+let sharedHymns = Capacitor.getPlatform() === "android"
+  ? getPreloadedHymnPreview()
+  : null;
+let sharedHymnsArePreview = sharedHymns !== null;
 const sharedPublicData = new Map();
 const publicRequests = new Map();
 
-async function readCachedData(path) {
+async function readCachedData(path, onHymnsReady) {
   if (path === "/hymns") {
+    let hymns = await getCachedHymns();
+    let bundledHymns = null;
+    if (hymns.length) {
+      onHymnsReady?.(hymns);
+    } else if (Capacitor.getPlatform() === "android") {
+      const { bundle } = await readBundledHymnBundle();
+      bundledHymns = bundle.hymns;
+      onHymnsReady?.(bundledHymns);
+    }
     await initializeBundledHymnDatabase();
-    const hymns = await getCachedHymns();
-    if (hymns.length) return hymns;
+    hymns = await getCachedHymns();
+    return hymns.length ? hymns : bundledHymns || [];
   }
   return cacheRead(path);
 }
@@ -52,24 +69,30 @@ export function usePublicData(path, key, initialValue) {
   const hasLoaded = useRef(hasSharedHymns || hasSharedPublicData);
 
   const updateData = useCallback((value) => {
-    if (path === "/hymns" && Array.isArray(value)) sharedHymns = value;
-    else if (value !== null && value !== undefined) sharedPublicData.set(path, value);
+    if (path === "/hymns" && Array.isArray(value)) {
+      sharedHymns = value;
+      sharedHymnsArePreview = false;
+    } else if (value !== null && value !== undefined) sharedPublicData.set(path, value);
     setData(value);
   }, [path]);
 
   const load = useCallback(async (syncHymnsManually = false) => {
     if (path === "/hymns" && sharedHymns !== null && !syncHymnsManually) {
-      updateData(sharedHymns);
+      if (sharedHymnsArePreview) setData(sharedHymns);
+      else updateData(sharedHymns);
       setLoading(false);
       setError(sharedHymns.length ? "" : t("status.manualSync"));
       hasLoaded.current = true;
-      return;
+      if (!sharedHymnsArePreview) return;
     }
     if (path !== "/hymns" && !hasLoaded.current) setLoading(true);
     setError("");
     let cached = null;
     try {
-      cached = await readCachedData(path);
+      cached = await readCachedData(path, (hymns) => {
+        updateData(hymns);
+        setLoading(false);
+      });
       if (cached === null) {
         cached = await readBundledPublicData(path, key);
         if (cached !== null) await cacheWrite(path, cached);
@@ -137,6 +160,7 @@ export function usePublicData(path, key, initialValue) {
       getCachedHymns()
         .then((hymns) => {
           sharedHymns = hymns;
+        sharedHymnsArePreview = false;
           setData(hymns);
           setError(hymns.length ? "" : t("status.manualSync"));
         })

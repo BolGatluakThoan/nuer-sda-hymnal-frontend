@@ -10,6 +10,8 @@ const EMPTY_CURSOR = "000000000000000000000000";
 const BASE_URL = import.meta.env?.BASE_URL || "/";
 const MANIFEST_URL = `${BASE_URL}offline/hymns-manifest-v${BUNDLE_FORMAT_VERSION}.json`;
 let initializationPromise = null;
+let manifestPromise = null;
+let bundlePromise = null;
 
 const isValidCursor = (cursor) => typeof cursor === "string" && /^[a-f\d]{24}$/i.test(cursor);
 const compareCursors = (left, right) => {
@@ -81,6 +83,32 @@ function shouldInstallBundle(manifest, state, hymnCount) {
   return Date.parse(manifest.exportedAt) > Math.max(...localTimestamps);
 }
 
+export function getPreloadedHymnPreview() {
+  const preview = typeof window === "undefined"
+    ? null
+    : window.__NUER_SDA_HYMN_PREVIEW__;
+  if (!Array.isArray(preview) || !preview.length) return null;
+
+  const ids = new Set();
+  const numbers = new Set();
+  for (const hymn of preview) {
+    if (
+      !/^[a-f\d]{24}$/i.test(String(hymn?._id || ""))
+      || !Number.isInteger(hymn.songNumber)
+      || hymn.songNumber < 1
+      || typeof hymn.title !== "string"
+      || !hymn.title.trim()
+      || ids.has(String(hymn._id))
+      || numbers.has(hymn.songNumber)
+    ) {
+      throw new Error("The preloaded hymn preview contains an invalid or duplicate hymn.");
+    }
+    ids.add(String(hymn._id));
+    numbers.add(hymn.songNumber);
+  }
+  return preview;
+}
+
 export async function installBundledHymnDatabase(manifest, bundle) {
   validateBundle(manifest, bundle);
   return offlineDb.transaction(
@@ -124,11 +152,46 @@ async function fetchJson(url, label) {
   return response.json();
 }
 
+function loadBundledManifest() {
+  if (!manifestPromise) {
+    manifestPromise = fetchJson(MANIFEST_URL, "bundled hymn database manifest")
+      .then((manifest) => {
+        validateManifest(manifest);
+        return manifest;
+      })
+      .catch((error) => {
+        manifestPromise = null;
+        throw error;
+      });
+  }
+  return manifestPromise;
+}
+
+function loadBundledBundle(manifest) {
+  if (!bundlePromise) {
+    bundlePromise = fetchJson(`${BASE_URL}offline/${manifest.file}`, "bundled hymn database")
+      .then((bundle) => {
+        validateBundle(manifest, bundle);
+        return bundle;
+      })
+      .catch((error) => {
+        bundlePromise = null;
+        throw error;
+      });
+  }
+  return bundlePromise;
+}
+
+export async function readBundledHymnBundle() {
+  const manifest = await loadBundledManifest();
+  const bundle = await loadBundledBundle(manifest);
+  return { manifest, bundle };
+}
+
 async function loadAndInstallBundle() {
-  const manifest = await fetchJson(MANIFEST_URL, "bundled hymn database manifest");
-  validateManifest(manifest);
+  const manifest = await loadBundledManifest();
   if (!await bundleNeedsInstall(manifest)) return false;
-  const bundle = await fetchJson(`${BASE_URL}offline/${manifest.file}`, "bundled hymn database");
+  const bundle = await loadBundledBundle(manifest);
   const installed = await installBundledHymnDatabase(manifest, bundle);
   if (installed) reconcileHymnReferences(await getCachedHymns());
   return installed;

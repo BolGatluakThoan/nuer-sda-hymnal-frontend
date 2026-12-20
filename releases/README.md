@@ -32,3 +32,15 @@ Android installation:
 4. Tap Install.
 
 These are installable debug builds for direct sharing. For stable future updates, build and distribute a release APK signed with a securely backed-up private keystore and update `versionCode` and `versionName` for each release.
+
+## OTA updates
+
+Install the transition APK (`versionCode` 7, version 1.5.0) before expecting OTA updates. It keeps the application ID and the signing certificate used by version 1.4. The OTA updater replaces only web assets; native Android code and permissions still require a new APK.
+
+Frontend changes pushed to `main` run the separate Android OTA workflow. It publishes a signed, encrypted bundle as a GitHub Release. The app checks at startup and when it reconnects, shows an in-app prompt with release notes, and downloads only after the user chooses. This is not an Android push notification; users see it the next time they open the app online.
+
+Before the first workflow run, add the locally generated OTA private key as the repository Actions secret `OTA_PRIVATE_KEY`. Never commit that key or paste it into source code. The key is separate from the Android APK signing key.
+
+The OTA build embeds the offline hymn catalog in a startup script so hymns can render before IndexedDB initialization, and packages the public configuration and media assets. The catalog is extracted from the transition APK in the GitHub workflow because generated Android assets are not tracked separately. Existing IndexedDB, localStorage, and Cache Storage data are preserved. Audio tracks remain separately downloaded and cached; they are not all embedded in the APK. The packaged public configuration is a snapshot: future admin changes are fetched and cached when a device reconnects, and are not retroactively added to an already distributed APK.
+
+Build the transition APK locally with `npm run android:transition-apk`. This uses the existing Android debug signing key that matches the distributed APK. That debug key is not suitable as a long-term production signing identity. The configured release keystore has a different certificate and cannot update version 1.4 installations.

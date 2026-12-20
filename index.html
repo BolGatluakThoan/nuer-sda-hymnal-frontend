@@ -23,6 +23,23 @@
           return position < 0 || position >= this.length ? undefined : this[position];
         };
       }
+      if (!Array.prototype.flatMap) {
+        Array.prototype.flatMap = function(callback, thisArg) {
+          const result = [];
+          for (let index = 0; index < this.length; index += 1) {
+            if (!(index in this)) continue;
+            const mapped = callback.call(thisArg, this[index], index, this);
+            if (Array.isArray(mapped)) {
+              for (let item = 0; item < mapped.length; item += 1) {
+                if (item in mapped) result.push(mapped[item]);
+              }
+            } else {
+              result.push(mapped);
+            }
+          }
+          return result;
+        };
+      }
       if (!String.prototype.replaceAll) {
         String.prototype.replaceAll = function(search, replacement) {
           return this.split(search).join(replacement);

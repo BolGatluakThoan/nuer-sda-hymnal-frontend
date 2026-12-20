@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Music2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { usePublicData } from "../hooks/usePublicData";
 import { usePreferences } from "../hooks/usePreferences";
-import { DEFAULT_WELCOME_FOOTER_TEXT, markWelcomeSeen } from "../lib/welcome";
+import { DEFAULT_WELCOME_FOOTER_TEXT, markWelcomeSeen, welcomeSeenKey } from "../lib/welcome";
 import { usePublicText } from "../lib/publicText";
 import { DEFAULT_COPYRIGHT_TEXT, formatCopyrightText } from "../lib/copyright";
 import { appConfig } from "../lib/liveConfig";
@@ -13,19 +15,81 @@ export function WelcomePage() {
   const preferences = usePreferences();
   const resumeHymnNumber = preferences.recentlyOpened?.[0]?.songNumber;
   const welcome = config?.welcomePage || {};
-  const style = welcome.animationStyle || "fade";
+  const isAndroid = Capacitor.getPlatform() === "android";
+  const welcomeWasSeen = isAndroid && window.sessionStorage.getItem(welcomeSeenKey) === "true";
+  const style = welcomeWasSeen ? "none" : welcome.animationStyle || "fade";
   const footerText = welcome.footerText ?? DEFAULT_WELCOME_FOOTER_TEXT;
   const copyrightText = formatCopyrightText(config?.copyrightText ?? DEFAULT_COPYRIGHT_TEXT);
   const backgroundImageUrl = welcome.backgroundImageUrl;
-  const logoImageUrl = welcome.logoImageUrl;
+  const packagedBackgroundUrl = isAndroid
+    ? appConfig?.welcomePage?.backgroundImageUrl
+    : "";
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [displayBackgroundUrl, setDisplayBackgroundUrl] = useState(
+    () => packagedBackgroundUrl || backgroundImageUrl || "",
+  );
+  const [loadedBackgroundUrl, setLoadedBackgroundUrl] = useState(() => packagedBackgroundUrl);
+  const requestedBackgroundUrl = isAndroid
+    ? packagedBackgroundUrl
+    : !isOnline && packagedBackgroundUrl
+      ? packagedBackgroundUrl
+      : backgroundImageUrl;
+  const backgroundReady = !displayBackgroundUrl || loadedBackgroundUrl === displayBackgroundUrl;
+  const logoImageUrl = isAndroid ? appConfig?.welcomePage?.logoImageUrl : welcome.logoImageUrl;
   const bibleVerseReference = typeof welcome.bibleVerseReference === "string" ? welcome.bibleVerseReference.trim() : "";
   const bibleVerseText = typeof welcome.bibleVerseText === "string" ? welcome.bibleVerseText.trim() : "";
   const hasBibleVerse = Boolean(bibleVerseReference || bibleVerseText);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const showBackground = (url) => {
+      if (cancelled) return;
+      setDisplayBackgroundUrl(url);
+      setLoadedBackgroundUrl(url);
+    };
+    const loadBackground = (url) => {
+      if (!url) {
+        showBackground("");
+        return;
+      }
+      if (url === packagedBackgroundUrl) {
+        showBackground(url);
+        return;
+      }
+      const image = new Image();
+      image.onload = () => showBackground(url);
+      image.onerror = () => {
+        if (packagedBackgroundUrl && url !== packagedBackgroundUrl) {
+          loadBackground(packagedBackgroundUrl);
+        } else {
+          showBackground("");
+        }
+      };
+      image.src = url;
+    };
+
+    loadBackground(requestedBackgroundUrl);
+    return () => {
+      cancelled = true;
+    };
+  }, [packagedBackgroundUrl, requestedBackgroundUrl]);
+
   return (
-    <section className={`welcome-screen animate-${style}${backgroundImageUrl ? " welcome-has-background" : ""}`}>
-      {backgroundImageUrl && <>
-        <img className="welcome-background-fill" src={backgroundImageUrl} alt="" aria-hidden="true" />
-        <img className="welcome-background-image" src={backgroundImageUrl} alt="" aria-hidden="true" />
+    <section className={`welcome-screen animate-${style}${displayBackgroundUrl ? " welcome-has-background" : ""}${backgroundReady ? "" : " welcome-background-pending"}`}>
+      {displayBackgroundUrl && <>
+        <img className="welcome-background-fill" src={displayBackgroundUrl} alt="" aria-hidden="true" />
+        <img className="welcome-background-image" src={displayBackgroundUrl} alt="" aria-hidden="true" fetchPriority={displayBackgroundUrl === packagedBackgroundUrl ? "high" : "auto"} />
         <div className="welcome-background-overlay" aria-hidden="true" />
       </>}
       <header className={`welcome-header${logoImageUrl ? " has-logo" : ""}`}>

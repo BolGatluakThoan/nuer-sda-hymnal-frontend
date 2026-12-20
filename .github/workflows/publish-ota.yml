@@ -1,0 +1,100 @@
+name: Publish Android OTA bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "android/app/src/main/assets/public/offline/**"
+      - "capacitor.config.json"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "scripts/prepare-ota-bundle.mjs"
+      - "scripts/create-ota-release.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-ota-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Restore bundled offline content from transition APK
+        run: |
+          apk="releases/Nuer-SDA-Hymnal-1.5.0.apk"
+          if [ ! -f "$apk" ]; then
+            echo "::error::The transition APK containing the offline catalog is missing."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/nuer-sda-apk"
+          unzip -q "$apk" 'assets/public/offline/*' -d "$RUNNER_TEMP/nuer-sda-apk"
+          offline_source="$RUNNER_TEMP/nuer-sda-apk/assets/public/offline"
+          for file in config.json keyboard-config.json banners.json announcements.json hymns-manifest-v1.json hymns-v1.json media/welcome-background.jpg; do
+            if [ ! -s "$offline_source/$file" ]; then
+              echo "::error::The transition APK is missing offline asset $file."
+              exit 1
+            fi
+          done
+          mkdir -p android/app/src/main/assets/public
+          cp -R "$offline_source" android/app/src/main/assets/public/offline
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:ota
+      - name: Write OTA signing key to runner temporary storage
+        env:
+          OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
+        run: |
+          if [ -z "$OTA_PRIVATE_KEY" ]; then
+            echo "::error::Set the OTA_PRIVATE_KEY GitHub Actions secret before publishing OTA bundles."
+            exit 1
+          fi
+          printf '%s' "$OTA_PRIVATE_KEY" > "$RUNNER_TEMP/ota-private.key"
+          chmod 600 "$RUNNER_TEMP/ota-private.key"
+      - name: Create signed OTA archive
+        id: bundle
+        run: |
+          asset="nuer-sda-hymnal-ota-${GITHUB_RUN_NUMBER}.zip"
+          native_version=$(sed -nE 's/^[[:space:]]*versionName "([^"]+)".*/\1/p' android/app/build.gradle)
+          if [ -z "$native_version" ]; then
+            echo "::error::Could not read the Android native version."
+            exit 1
+          fi
+          bundle_version="${native_version}+ota.${GITHUB_RUN_NUMBER}"
+          npx --yes @capgo/cli@8.129.7 bundle zip com.nuersdahymnal.app \
+            --path dist \
+            --bundle "$bundle_version" \
+            --name "$asset" \
+            --for-upload \
+            --key-v2="$RUNNER_TEMP/ota-private.key" \
+            --json > "$RUNNER_TEMP/ota-bundle-output.json"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+      - name: Create release manifest
+        id: manifest
+        run: |
+          archive="$GITHUB_WORKSPACE/${{ steps.bundle.outputs.asset }}"
+          node scripts/create-ota-release.mjs "$RUNNER_TEMP/ota-bundle-output.json" "$archive"
+          echo "body=$RUNNER_TEMP/ota-release-body.md" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ota-${{ github.run_number }}
+          name: Frontend OTA ${{ github.run_number }}
+          body_path: ${{ steps.manifest.outputs.body }}
+          files: ${{ runner.temp }}/nuer-sda-hymnal-ota-${{ github.run_number }}.zip
+          make_latest: true
+      - name: Remove temporary OTA signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/ota-private.key"

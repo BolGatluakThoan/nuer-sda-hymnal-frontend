@@ -15,6 +15,8 @@ import { usePublicData } from "./hooks/usePublicData";
 import { useEffect, useState } from "react";
 import { appStartedKey, shouldShowWelcome, welcomeSeenKey } from "./lib/welcome";
 import { appConfig } from "./lib/liveConfig";
+import { OtaUpdatePrompt } from "./components/OtaUpdatePrompt";
+import { notifyOtaAppReady } from "./lib/otaUpdates";
 
 function HomeGate() {
   const { data: config } = usePublicData("/config", "config", appConfig);
@@ -61,10 +63,17 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      <OtaUpdatePrompt />
     </>
   );
 }
 
 export default function App() {
+  useEffect(() => {
+    notifyOtaAppReady().catch((error) => {
+      console.error("Could not confirm that the OTA bundle is ready.", error);
+    });
+  }, []);
+
   return <BrowserRouter basename={import.meta.env.BASE_URL}><AppRoutes /></BrowserRouter>;
 }
