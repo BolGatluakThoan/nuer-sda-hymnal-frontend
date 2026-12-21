@@ -10,11 +10,12 @@ test("bundled hymns seed and upgrade atomically without replacing user data or n
 
   const { getCachedHymns, getOfflineRecord, offlineDb } = await import("../src/lib/offlineDb.js");
   const {
-    getPreloadedHymnPreview,
+    getPreloadedHymns,
     installBundledHymnDatabase,
     readBundledHymnBundle,
   } = await import("../src/lib/bundledHymns.js");
   context.after(async () => {
+    delete globalThis.window.__NUER_SDA_HYMN_BUNDLE__;
     delete globalThis.window.__NUER_SDA_HYMN_PREVIEW__;
     offlineDb.close();
     await offlineDb.delete();
@@ -38,10 +39,12 @@ test("bundled hymns seed and upgrade atomically without replacing user data or n
   const bundleRequests = [];
   globalThis.window.__NUER_SDA_HYMN_PREVIEW__ = [firstBundle.hymns[0]];
   assert.equal(
-    getPreloadedHymnPreview(),
+    getPreloadedHymns(),
     globalThis.window.__NUER_SDA_HYMN_PREVIEW__,
-    "the small APK preview is available synchronously before full catalog loading",
+    "older preview bootstraps remain available while migrating",
   );
+  globalThis.window.__NUER_SDA_HYMN_BUNDLE__ = { manifest: firstManifest, bundle: firstBundle };
+  assert.deepEqual(getPreloadedHymns(), firstBundle.hymns, "the full APK catalog is available synchronously");
   globalThis.fetch = async (url) => {
     bundleRequests.push(String(url));
     return {
@@ -52,10 +55,7 @@ test("bundled hymns seed and upgrade atomically without replacing user data or n
   };
   const { bundle: readyBundle } = await readBundledHymnBundle();
   assert.deepEqual(readyBundle.hymns, firstBundle.hymns);
-  assert.deepEqual(bundleRequests, [
-    "/offline/hymns-manifest-v1.json",
-    "/offline/hymns-v1.json",
-  ]);
+  assert.deepEqual(bundleRequests, [], "the embedded catalog avoids a startup fetch");
   assert.equal((await getCachedHymns()).length, 0, "the bundled hymns can render before IndexedDB seeding");
   globalThis.fetch = async () => { throw new Error("Preloaded hymns should not fetch."); };
   assert.deepEqual((await readBundledHymnBundle()).bundle.hymns, firstBundle.hymns);

@@ -191,9 +191,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .search-clear { width: 30px; height: 30px; flex: none; display: grid; place-items: center; padding: 0; color: var(--muted); background: transparent; border: 0; border-radius: 7px; }
 .search-clear:hover { color: var(--text); background: color-mix(in srgb, var(--text), transparent 92%); }
 .keyboard-toggle { width: 32px; height: 32px; border: 0; border-radius: 8px; color: var(--primary); background: color-mix(in srgb, var(--primary), transparent 93%); font-weight: 700; }
-.quick-number { min-width: 0; width: 100%; height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 11px; color: rgba(255,255,255,.78); background: rgba(255,255,255,.1); }
+.quick-number { min-width: 0; width: 100%; height: 46px; min-height: 46px; max-height: 46px; display: flex; flex-flow: row nowrap; align-items: center; gap: 9px; padding: 0 10px 0 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 11px; color: rgba(255,255,255,.78); background: rgba(255,255,255,.1); }
 .quick-number > svg { flex: none; }
-.quick-number input { flex: 1; min-width: 0; border: 0; outline: 0; color: white; background: transparent; }
+.quick-number input { display: block; flex: 1 1 0%; width: 0; min-width: 0; height: 100%; max-height: 100%; padding: 0; border: 0; outline: 0; color: white; background: transparent; font-size: 16px; line-height: normal; }
 .quick-number input::placeholder { color: rgba(255,255,255,.58); }
 .quick-number button { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; color: white; background: var(--primary-strong); border: 0; border-radius: 8px; }
 .quick-number .number-clear { color: rgba(255,255,255,.82); background: transparent; }
@@ -377,7 +377,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .font-stepper button:disabled { opacity: .4; }
 .privacy-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
 .welcome-view-button { margin-top: 12px; }
-.welcome-screen { width: 100%; height: 100vh; height: 100dvh; position: relative; display: grid; grid-template-rows: auto minmax(0,1fr) auto; overflow-x: hidden; overflow-y: auto; padding: 0 20px; color: white; background: radial-gradient(circle at 75% 20%,#3445a3 0%,transparent 40%),linear-gradient(130deg,#0d153e,#1a237e); background-position: center; background-size: cover; border-radius: 0; }
+.welcome-screen { width: 100%; min-height: 100vh; min-height: 100dvh; position: relative; display: grid; grid-template-rows: auto 1fr auto; overflow-x: hidden; overflow-y: auto; padding: 0 20px; color: white; background: radial-gradient(circle at 75% 20%,#3445a3 0%,transparent 40%),linear-gradient(130deg,#0d153e,#1a237e); background-position: center; background-size: cover; border-radius: 0; }
 .welcome-screen.welcome-has-background { background: transparent; }
 .welcome-loading { grid-row: 2; align-self: center; justify-self: center; color: rgba(255,255,255,.82); font-size: 14px; }
  .welcome-background-fill,.welcome-background-image { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
@@ -391,7 +391,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .welcome-brand-logo { position: absolute; left: 22px; width: auto; height: auto; max-width: min(130px,18vw); max-height: 40px; padding: 0; object-fit: contain; background: transparent; border-radius: 8px; }
 .welcome-top-message { width: 100%; margin: 0; padding: 0; color: white; font-size: clamp(16px,2.2vw,24px); font-weight: 800; line-height: 1.3; letter-spacing: .015em; text-align: center; text-shadow: 0 2px 16px rgba(0,0,0,.5); overflow-wrap: anywhere; }
 .welcome-header.has-logo .welcome-top-message { padding: 0 150px; }
-.welcome-content { position: relative; z-index: 3; align-self: center; justify-self: center; width: 100%; min-height: 0; max-width: 600px; padding: 35px; text-align: center; animation: fade-up .8s ease both; }
+.welcome-content { position: relative; z-index: 3; align-self: center; justify-self: center; width: 100%; max-width: 600px; padding: 35px; text-align: center; animation: fade-up .8s ease both; }
 .animate-none .welcome-content { animation: none; }
 .animate-slide .welcome-content { animation-name: slide-up; }
 .welcome-logo { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 20px; color: #ffe180; background: rgba(255,255,255,.12); border-radius: 18px; }

@@ -83,7 +83,19 @@ function shouldInstallBundle(manifest, state, hymnCount) {
   return Date.parse(manifest.exportedAt) > Math.max(...localTimestamps);
 }
 
-export function getPreloadedHymnPreview() {
+function getPreloadedBundle() {
+  const preloaded = typeof window === "undefined"
+    ? null
+    : window.__NUER_SDA_HYMN_BUNDLE__;
+  if (!preloaded) return null;
+  validateBundle(preloaded.manifest, preloaded.bundle);
+  return preloaded;
+}
+
+export function getPreloadedHymns() {
+  const preloadedBundle = getPreloadedBundle();
+  if (preloadedBundle) return preloadedBundle.bundle.hymns;
+
   const preview = typeof window === "undefined"
     ? null
     : window.__NUER_SDA_HYMN_PREVIEW__;
@@ -154,7 +166,8 @@ async function fetchJson(url, label) {
 
 function loadBundledManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetchJson(MANIFEST_URL, "bundled hymn database manifest")
+    manifestPromise = Promise.resolve(getPreloadedBundle()?.manifest)
+      .then((manifest) => manifest || fetchJson(MANIFEST_URL, "bundled hymn database manifest"))
       .then((manifest) => {
         validateManifest(manifest);
         return manifest;
@@ -169,7 +182,14 @@ function loadBundledManifest() {
 
 function loadBundledBundle(manifest) {
   if (!bundlePromise) {
-    bundlePromise = fetchJson(`${BASE_URL}offline/${manifest.file}`, "bundled hymn database")
+    const preloadedBundle = getPreloadedBundle();
+    const matchingPreloadedBundle = preloadedBundle
+      && preloadedBundle.manifest.cursor === manifest.cursor
+      && preloadedBundle.manifest.exportedAt === manifest.exportedAt
+        ? preloadedBundle.bundle
+        : null;
+    bundlePromise = Promise.resolve(matchingPreloadedBundle)
+      .then((bundle) => bundle || fetchJson(`${BASE_URL}offline/${manifest.file}`, "bundled hymn database"))
       .then((bundle) => {
         validateBundle(manifest, bundle);
         return bundle;

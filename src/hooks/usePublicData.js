@@ -3,7 +3,7 @@ import { Capacitor } from "@capacitor/core";
 import { api, isNetworkError } from "../lib/api";
 import { cacheRead, cacheWrite, getCachedHymns } from "../lib/offlineDb";
 import {
-  getPreloadedHymnPreview,
+  getPreloadedHymns,
   initializeBundledHymnDatabase,
   readBundledHymnBundle,
 } from "../lib/bundledHymns";
@@ -14,9 +14,9 @@ import { onPublicDataRefresh } from "../lib/publicDataRefresh";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 let sharedHymns = Capacitor.getPlatform() === "android"
-  ? getPreloadedHymnPreview()
+  ? getPreloadedHymns()
   : null;
-let sharedHymnsArePreview = sharedHymns !== null;
+let sharedHymnsAreBootstrap = sharedHymns !== null;
 const sharedPublicData = new Map();
 const publicRequests = new Map();
 
@@ -71,19 +71,19 @@ export function usePublicData(path, key, initialValue) {
   const updateData = useCallback((value) => {
     if (path === "/hymns" && Array.isArray(value)) {
       sharedHymns = value;
-      sharedHymnsArePreview = false;
+      sharedHymnsAreBootstrap = false;
     } else if (value !== null && value !== undefined) sharedPublicData.set(path, value);
     setData(value);
   }, [path]);
 
   const load = useCallback(async (syncHymnsManually = false) => {
     if (path === "/hymns" && sharedHymns !== null && !syncHymnsManually) {
-      if (sharedHymnsArePreview) setData(sharedHymns);
+      if (sharedHymnsAreBootstrap) setData(sharedHymns);
       else updateData(sharedHymns);
       setLoading(false);
       setError(sharedHymns.length ? "" : t("status.manualSync"));
       hasLoaded.current = true;
-      if (!sharedHymnsArePreview) return;
+      if (!sharedHymnsAreBootstrap) return;
     }
     if (path !== "/hymns" && !hasLoaded.current) setLoading(true);
     setError("");
@@ -160,7 +160,7 @@ export function usePublicData(path, key, initialValue) {
       getCachedHymns()
         .then((hymns) => {
           sharedHymns = hymns;
-        sharedHymnsArePreview = false;
+          sharedHymnsAreBootstrap = false;
           setData(hymns);
           setError(hymns.length ? "" : t("status.manualSync"));
         })

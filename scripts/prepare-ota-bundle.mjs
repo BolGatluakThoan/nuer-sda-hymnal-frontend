@@ -54,27 +54,16 @@ export async function copyBundledOfflineAssets({
     throw new Error("The bundled hymn database does not match its manifest.");
   }
 
-  const publicConfig = JSON.parse(await readFile(path.join(source, "config.json"), "utf8"));
-  const previewHymns = bundle.hymns.slice(0, 40);
-  const previewNumbers = new Set(previewHymns.map((hymn) => hymn.songNumber));
-  for (const songNumber of publicConfig?.config?.homepage?.featuredHymns || []) {
-    const featuredHymn = bundle.hymns.find((hymn) => hymn.songNumber === songNumber);
-    if (featuredHymn && !previewNumbers.has(featuredHymn.songNumber)) {
-      previewHymns.push(featuredHymn);
-      previewNumbers.add(featuredHymn.songNumber);
-    }
-  }
-
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(source, destination, { recursive: true, force: true });
   await writeFile(path.join(destination, manifest.file), `${JSON.stringify(bundle)}\n`, "utf8");
-  const bootstrap = JSON.stringify(previewHymns)
+  const bootstrap = JSON.stringify({ manifest, bundle })
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
   await writeFile(
     path.join(destination, "hymns-bootstrap.js"),
-    `window.__NUER_SDA_HYMN_PREVIEW__ = ${bootstrap};\n`,
+    `window.__NUER_SDA_HYMN_BUNDLE__ = ${bootstrap};\n`,
     "utf8",
   );
 

@@ -229,7 +229,7 @@ export function AdminApp() {
       </aside>
       {drawer && <button className="admin-scrim" onClick={() => setDrawer(false)} aria-label="Close menu" />}
       <main className="admin-main">
-        <header className="admin-topbar"><button className="admin-menu-button" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu /></button><div><small>NUER SDA HYMNAL / ADMIN</small><strong>{allowed.find(([key]) => location.pathname.endsWith(`/${key}`))?.[1] || "Dashboard"}</strong></div><a href="/" className="admin-view-public">View public app <ChevronDown size={15} /></a></header>
+        <header className="admin-topbar"><button className="admin-menu-button" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu /></button><div><small>NUER SDA HYMNAL / ADMIN</small><strong>{allowed.find(([key]) => location.pathname.endsWith(`/${key}`))?.[1] || "Dashboard"}</strong></div><Link to="/hymns" className="admin-view-public">View public app <ChevronDown size={15} /></Link></header>
         <Routes>
           <Route path="/" element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard user={user} />} />

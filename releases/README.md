@@ -1,6 +1,16 @@
 # Nuer SDA Hymnal Android
 
-## Latest: 1.5.1
+## Latest: 1.5.5
+
+Download: `Nuer-SDA-Hymnal-1.5.5.apk`
+
+SHA-256: `6FA0AB104797492317FD48B4F022381A496662C322ACE21CBFC76EFDDA372A5C`
+
+Size: 27,822,418 bytes (26.53 MiB)
+
+Version 1.5.5 uses versionCode 12 and embeds the complete 711-hymn offline catalog in the startup bundle so the hymns are available immediately. It preserves existing locally stored app data.
+
+## Previous: 1.5.1
 
 Download: `Nuer-SDA-Hymnal-1.5.1.apk`
 
