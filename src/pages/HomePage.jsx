@@ -75,16 +75,32 @@ export function HomePage() {
     });
   }, [hymns.data, query, category]);
   const hymnMap = useMemo(() => new Map(hymns.data.map((hymn) => [hymn.songNumber, hymn])), [hymns.data]);
-  const featured = (homepage.featuredHymns || []).map((id) => hymnMap.get(id)).filter(Boolean);
-  const favoriteIds = new Set(preferences.favoriteIds);
-  const favorites = hymns.data.filter((hymn) =>
-    favoriteIds.has(String(hymn._id)) || preferences.favorites.includes(hymn.songNumber));
+  const featured = useMemo(
+    () => (homepage.featuredHymns || []).map((id) => hymnMap.get(id)).filter(Boolean),
+    [homepage.featuredHymns, hymnMap],
+  );
+  const favoriteIds = useMemo(() => new Set(preferences.favoriteIds), [preferences.favoriteIds]);
+  const favorites = useMemo(
+    () => hymns.data.filter((hymn) =>
+      favoriteIds.has(String(hymn._id)) || preferences.favorites.includes(hymn.songNumber)),
+    [hymns.data, favoriteIds, preferences.favorites],
+  );
   const configuredRecentLimit = Number(homepage.recentHymnLimit);
   const recentHymnLimit = Number.isInteger(configuredRecentLimit)
     ? Math.min(MAX_RECENTLY_OPENED_HYMNS, Math.max(1, configuredRecentLimit))
     : 10;
-  const recent = preferences.recentlyOpened.slice(0, recentHymnLimit).map((entry) => hymnMap.get(entry.songNumber)).filter(Boolean);
-  const categories = [...new Set(hymns.data.map((hymn) => hymn.category).filter(Boolean))].sort();
+  const recent = useMemo(
+    () => preferences.recentlyOpened.slice(0, recentHymnLimit).map((entry) => hymnMap.get(entry.songNumber)).filter(Boolean),
+    [preferences.recentlyOpened, recentHymnLimit, hymnMap],
+  );
+  const categories = useMemo(
+    () => [...new Set(hymns.data.map((hymn) => hymn.category).filter(Boolean))].sort(),
+    [hymns.data],
+  );
+  const hymnCards = useMemo(
+    () => matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />),
+    [matching],
+  );
   const [status, setStatus] = useState("");
 
   const goToNumber = () => {
@@ -136,12 +152,12 @@ export function HomePage() {
       </section>
       <Status loading={hymns.loading} error={hymns.error} onRetry={hymns.reload} />
       {category && <div className="filter-banner">{t("home.showingCategory")} <strong>{category}</strong><Link to="/">{t("home.clearFilter")}</Link></div>}
-      {query.trim() ? <section className="content-section"><div className="section-heading"><h2>{t("home.searchResults")}</h2><span>{t("home.hymnCount", { count: matching.length })}</span></div>{matching.length ? <div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div> : <p className="empty-note">{t("home.noHymns")}</p>}</section> : <>
+      {query.trim() ? <section className="content-section"><div className="section-heading"><h2>{t("home.searchResults")}</h2><span>{t("home.hymnCount", { count: matching.length })}</span></div>{matching.length ? <div className="hymn-list">{hymnCards}</div> : <p className="empty-note">{t("home.noHymns")}</p>}</section> : <>
         {renderSection(t("home.featured"), featured, homepage.showFeatured !== false)}
         {renderSection(t("home.recent"), recent, homepage.showRecentHymns !== false)}
         {renderSection(t("home.favorites"), favorites, homepage.showFavorites !== false)}
         {homepage.showCategories !== false && categories.length > 0 && <section className="content-section"><div className="section-heading"><h2>{t("home.categories")}</h2></div><div className="category-chips">{categories.map((item) => <Link to={`/?category=${encodeURIComponent(item)}`} key={item}>{item}<ArrowRight size={14} /></Link>)}</div></section>}
-        <section className="content-section"><div className="section-heading"><h2>{category || t("home.allHymns")}</h2><span>{hymns.loading ? t("status.loading") : t("home.hymnCount", { count: matching.length })}</span><button className="icon-button" onClick={hymns.reload} title={t("home.sync")}><RefreshCw size={17} /></button></div>{hymns.loading ? null : <div className="hymn-list">{matching.map((hymn) => <HymnCard key={hymn.songNumber} hymn={hymn} />)}</div>}</section>
+        <section className="content-section"><div className="section-heading"><h2>{category || t("home.allHymns")}</h2><span>{hymns.loading ? t("status.loading") : t("home.hymnCount", { count: matching.length })}</span><button className="icon-button" onClick={hymns.reload} title={t("home.sync")}><RefreshCw size={17} /></button></div>{hymns.loading ? null : <div className="hymn-list">{hymnCards}</div>}</section>
       </>}
     </div>
   );
